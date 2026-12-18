@@ -1,0 +1,1880 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>星座ナンプレ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#0a0e24; --bg2:#111737; --panel:#161d42; --panel2:#1c2450;
+    --ink:#f2ecdc; --sub:#a9b0d8; --line:#2b3468;
+    --amber:#ffc65c; --amber2:#ffdf9e; --teal:#57d9c5; --rose:#ff8fa3;
+    --cell-dark:#121833; --cell-dark2:#0d1229;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:
+      radial-gradient(900px 500px at 50% -120px, #232c63 0%, transparent 60%),
+      radial-gradient(600px 400px at 90% 30%, #1a2150 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 320px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  /* faint stars */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #cfd6ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 9%, #cfd6ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 34%, #ffe9b8 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 42%, #cfd6ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 6%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 5% 62%, #cfd6ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 95% 70%, #cfd6ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 66% 55%, #ffe9b8 50%, transparent 51%);
+  }
+  main{ position:relative; max-width:560px; margin:0 auto; padding:18px 14px 48px; }
+  button{ font-family:inherit; cursor:pointer; }
+  button:focus-visible{ outline:3px solid var(--teal); outline-offset:2px; }
+
+  .lead{ text-align:center; margin:2px 0 14px; }
+  .lead h1{ font-size:1.55rem; margin:0 0 4px; letter-spacing:.06em; }
+  .lead h1 .moon{ color:var(--amber); }
+  .lead p{ margin:0; color:var(--sub); font-size:.92rem; }
+
+  .card{
+    background:linear-gradient(180deg, var(--panel2), var(--panel));
+    border:1px solid var(--line); border-radius:20px;
+    padding:16px 14px; margin:0 0 16px;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
+  }
+  .card h2{ font-size:1.05rem; margin:0 0 6px; }
+  .card h2 .tag{
+    display:inline-block; font-size:.72rem; font-weight:800; color:#231a05;
+    background:var(--amber); border-radius:999px; padding:2px 9px; margin-right:8px;
+    vertical-align:2px;
+  }
+  .tut-text{ font-size:1rem; line-height:1.65; margin:4px 0 12px; min-height:3.2em; }
+  .tut-text b{ color:var(--amber2); }
+  .tut-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .tut-msg{ color:var(--rose); font-weight:700; min-height:1.4em; margin:8px 0 0; font-size:.95rem; }
+
+  .btn{
+    border:1px solid var(--line); background:#232b5c; color:var(--ink);
+    border-radius:14px; padding:11px 18px; font-size:1rem; font-weight:800;
+    min-height:48px; transition:transform .06s ease, background .15s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn.primary{ background:linear-gradient(180deg,#ffd98a,var(--amber)); color:#2a1e04; border-color:#e8a83e; }
+  .btn.ghost{ background:transparent; color:var(--sub); }
+  .btn.danger-arm{ background:#5c2340; border-color:var(--rose); color:#ffd9e0; }
+  .btn[aria-pressed="true"]{ background:var(--teal); color:#04302a; border-color:var(--teal); }
+
+  /* ---------- board ---------- */
+  .board-wrap{ width:min(100%, 480px); margin:0 auto; }
+  .board{
+    position:relative; background:var(--cell-dark);
+    display:grid; gap:0;
+    grid-template-columns:repeat(6,1fr);
+    grid-template-rows:repeat(6,1fr);
+    user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  }
+  .board.small{ width:min(100%,330px); margin:0 auto; }
+  .cell{
+    position:relative; aspect-ratio:1/1; border:0; padding:0; margin:0;
+    background:var(--cell-dark);
+    box-shadow:inset 0 0 0 1px #232b58;
+    color:transparent; font-size:clamp(1.35rem,7.2vw,2rem); font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .55s ease, box-shadow .55s ease, color .3s ease;
+  }
+  .board.small .cell{ font-size:1.25rem; }
+  .cell.br{ box-shadow:inset -3px 0 0 #3a4486, inset 0 0 0 1px #232b58; }
+  .cell.bb{ box-shadow:inset 0 -3px 0 #3a4486, inset 0 0 0 1px #232b58; }
+  .cell.br.bb{ box-shadow:inset -3px 0 0 #3a4486, inset 0 -3px 0 #3a4486, inset 0 0 0 1px #232b58; }
+  .cell .digit{
+    position:relative; z-index:2; pointer-events:none; line-height:1;
+    text-shadow:0 1px 2px rgba(58,38,4,.3);
+  }
+  /* dark clue: a coloured star whose number is unreadable; the SVG
+     overlay joins stars that share a number (paintCell tints the cell
+     with a whisper of the group colour) */
+  .cell.dark-clue{ background:radial-gradient(circle at 50% 50%, #2c3468 0%, var(--cell-dark) 68%); }
+  .cell.dark-clue::after{
+    content:""; position:absolute; width:52%; height:52%; border-radius:50%;
+    background:radial-gradient(circle, rgba(205,214,255,.4) 0%, transparent 68%);
+    opacity:.18; pointer-events:none;
+  }
+  .constellation{
+    position:absolute; top:0; left:0; z-index:3; pointer-events:none;
+    width:100%; aspect-ratio:1/1;
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.55));
+  }
+  /* each number has its own colour, line style and star shape (the
+     assignment is shuffled every puzzle, so a colour never means the
+     same number twice): same colour = same number, but the number
+     itself stays hidden until one of its clues reaches the light */
+  .constellation .const-group{ transition:opacity .3s ease; }
+  .constellation .const-group.dim{ opacity:.1; }
+  .constellation .const-group .link{
+    stroke-width:3; stroke-linecap:round; opacity:.85;
+  }
+  .constellation .const-group.hl .link{ stroke-width:5.5; opacity:1; }
+  .constellation .const-group .star{
+    stroke:rgba(5,8,24,.85); stroke-width:1.4;
+    filter:drop-shadow(0 0 3px rgba(255,255,255,.35));
+  }
+  .constellation .const-group.hl .star{ stroke:#fff; stroke-width:2; }
+  /* a soft static halo behind the small shape: the star glows quietly
+     (white highlight + halo) without blinking */
+  .constellation .star-halo{ opacity:.18; }
+  /* The colour/shape is a small mark under a visible number (clue or
+     placed), so the digit stays plain and readable and the mark just
+     names its group. Dark clues get the same small shape from the
+     constellation overlay instead. The fill (set in paintCell) has a
+     static white highlight, so the mark looks glossy like a star
+     without blinking. */
+  .cell .mark{
+    position:absolute; left:50%; bottom:5%; width:19%; height:19%; z-index:1;
+    transform:translateX(-50%); pointer-events:none; display:none;
+    opacity:.95;
+    filter:
+      drop-shadow(1px 0 0 var(--mark-outline,rgba(74,50,5,.55)))
+      drop-shadow(-1px 0 0 var(--mark-outline,rgba(74,50,5,.55)))
+      drop-shadow(0 1px 0 var(--mark-outline,rgba(74,50,5,.55)))
+      drop-shadow(0 -1px 0 var(--mark-outline,rgba(74,50,5,.55)))
+      drop-shadow(0 0 4px var(--mark-color,transparent));
+  }
+  .cell .mark.show{ display:block; }
+  .shape-circle{ border-radius:50%; }
+  .shape-diamond{ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+  .shape-triangle{ clip-path:polygon(50% 2%,98% 96%,2% 96%); }
+  .shape-square{ border-radius:12%; }
+  .shape-pentagon{ clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%); }
+  .shape-hexagon{ clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%); }
+  /* lit cells */
+  .cell.lit{ background:linear-gradient(160deg,#ffeec4,#ffd98a); color:#4a3205; box-shadow:inset 0 0 0 1px #e3b45e; }
+  .cell.lit.br{ box-shadow:inset -3px 0 0 #c98f2e, inset 0 0 0 1px #e3b45e; }
+  .cell.lit.bb{ box-shadow:inset 0 -3px 0 #c98f2e, inset 0 0 0 1px #e3b45e; }
+  .cell.lit.br.bb{ box-shadow:inset -3px 0 0 #c98f2e, inset 0 -3px 0 #c98f2e, inset 0 0 0 1px #e3b45e; }
+  .cell.lit .digit{ filter:none; opacity:1; }
+  .cell.lit.clue{ color:#5b3a08; }
+  .cell.lit.filled{ color:#0b6e5f; }
+  .cell.lit.hintfilled{ color:#8a4d00; }
+  .cell.lit.peer{ background:linear-gradient(160deg,#fff3d4,#ffe3a3); }
+  .cell.lit.same{ background:linear-gradient(160deg,#ffe1a0,#ffc65c); }
+  .cell.selected{ box-shadow:inset 0 0 0 3px #0b6e5f, inset 0 0 0 5px #bff3e8 !important; z-index:2; }
+  .cell.target{ animation:pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse{
+    0%,100%{ box-shadow:inset 0 0 0 3px var(--teal); }
+    50%{ box-shadow:inset 0 0 0 3px var(--teal), 0 0 18px 4px rgba(87,217,197,.75); }
+  }
+  .cell.shake{ animation:shake .32s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-4px);}
+    55%{ transform:translateX(4px);} 80%{ transform:translateX(-2px);}
+  }
+  .cell.just-lit{ animation:bloom .8s ease; }
+  @keyframes bloom{
+    0%{ filter:brightness(1.9); } 100%{ filter:brightness(1); }
+  }
+  .cell .memo{
+    position:absolute; inset:6% 6% 8%; z-index:3; display:flex;
+    flex-direction:column; pointer-events:none;
+  }
+  .cell .memo-nums{
+    flex:1; display:grid; grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(2,1fr);
+  }
+  .cell .memo-nums span{
+    font-size:.68rem; font-weight:700; color:#7a5a17; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .board.small .cell .memo-nums span{ font-size:.55rem; }
+  /* colour notes sit under the digit notes; on their own they centre
+     in the cell a little larger */
+  .cell .memo-colors{
+    display:flex; justify-content:center; align-items:center;
+    gap:3px; padding-top:2px;
+  }
+  .cell .memo-color{
+    width:12px; height:12px; flex:0 0 auto;
+    filter:drop-shadow(0 0 1px rgba(74,50,5,.7))
+           drop-shadow(0 1px 1px rgba(74,50,5,.35));
+  }
+  .cell .memo-colors:only-child{ flex:1; padding-top:0; }
+  .cell .memo-colors:only-child .memo-color{ width:17px; height:17px; }
+  /* memos on a dark (unlit) empty cell: the note itself stays readable
+     in the dark -- pale warm digits, glossy colour shapes. The cell
+     lifts above the constellation lines with a transparent background
+     (the board behind it is the same dark colour), so a line crossing
+     the cell stays visible around the memo instead of striking
+     through the digits. */
+  .cell.has-dark-memo{ z-index:4; background:transparent; }
+  .cell:not(.lit) .memo-nums span{
+    color:#ffe9b8; font-size:.72rem;
+    text-shadow:0 0 4px rgba(0,0,0,.9), 0 1px 2px rgba(0,0,0,.9);
+  }
+  .board.small .cell:not(.lit) .memo-nums span{ font-size:.58rem; }
+  .cell:not(.lit) .memo-color{
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.95))
+           drop-shadow(0 0 3px rgba(255,255,255,.3));
+  }
+  /* ---------- difficulty ---------- */
+  .difficulty{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px;
+  }
+  .difficulty button{
+    border:1px solid var(--line); background:#10163a; color:var(--sub);
+    border-radius:14px; padding:9px 4px 8px; min-height:56px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    transition:transform .06s ease, background .15s ease, color .15s ease;
+  }
+  .difficulty button:active{ transform:scale(.97); }
+  .difficulty button[aria-pressed="true"]{
+    background:linear-gradient(180deg,#ffd98a,var(--amber)); color:#2a1e04;
+    border-color:#e8a83e;
+  }
+  .diff-name{ font-size:1rem; font-weight:800; line-height:1.15; }
+  .diff-desc{ font-size:.66rem; font-weight:700; line-height:1.25; }
+
+  /* ---------- stats & controls ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:0 0 12px;
+  }
+  .stat{
+    background:#10163a; border:1px solid var(--line); border-radius:14px;
+    padding:8px 4px; text-align:center;
+  }
+  .stat .k{ font-size:.7rem; color:var(--sub); font-weight:700; }
+  .stat .v{ font-size:1.12rem; font-weight:800; }
+  .stat .v.amber{ color:var(--amber2); }
+  .lightbar{ height:10px; border-radius:999px; background:#0d1230; border:1px solid var(--line); overflow:hidden; margin:0 0 12px; }
+  .lightbar > div{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,#b97e1e,var(--amber),#ffe9b8);
+    border-radius:999px; transition:width .6s ease;
+  }
+  .msg{ min-height:1.55em; text-align:center; font-weight:800; font-size:1rem; margin:2px 0 10px; }
+  .msg.good{ color:var(--teal); } .msg.bad{ color:var(--rose); } .msg.info{ color:var(--amber2); }
+
+  .pad{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:0 0 10px; }
+  .pad button{
+    min-height:58px; border-radius:16px; border:1px solid #e3b45e;
+    background:linear-gradient(180deg,#fff0cd,#ffd98a); color:#4a3205;
+    font-size:1.55rem; font-weight:800; transition:transform .06s ease;
+  }
+  .pad button:active{ transform:scale(.95); }
+  .pad.memo-on button{ background:#1d2a63; color:#bcd0ff; border-color:#41509e; font-size:1.3rem; }
+  .tools{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tools .btn{ flex:1 1 auto; padding:10px 8px; font-size:.95rem; }
+  .subtools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .subtools .btn{ flex:1 1 auto; font-size:.9rem; min-height:44px; padding:8px; }
+
+  .board-note{ color:var(--sub); font-size:.88rem; line-height:1.65; margin:14px 0 0; }
+  .board-note b{ color:var(--ink); }
+
+  /* colour memo pad: shown only in memo mode, under the digit pad.
+     One button per colour/shape; tapping toggles that colour as a
+     note on the selected cell ("orange goes here"). */
+  .color-pad{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:0 0 10px; }
+  .color-pad[hidden]{ display:none; }
+  .color-pad button{
+    min-height:58px; border-radius:16px; border:2px solid #41509e;
+    background:#1d2a63; color:#bcd0ff; padding:6px 2px 5px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    transition:transform .06s ease, background .15s ease, border-color .15s ease;
+  }
+  .color-pad button:active{ transform:scale(.95); }
+  .color-pad button.on{
+    background:#2a3a7d; border-color:#fff;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .color-pad-shape{
+    width:26px; height:26px; flex:0 0 auto;
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.5));
+  }
+  .color-pad-name{ font-size:.62rem; font-weight:700; line-height:1.1; white-space:nowrap; }
+
+  /* Clear celebration, same form as the assortment's mini sudoku: an
+     in-flow banner above the board (never covering the completed
+     board) with bouncing letters and sparkles, then the result panel
+     below the board. Play controls hide while cleared. */
+  #game.cleared .play-only{ display:none !important; }
+  .clear-banner{
+    display:none; position:relative; margin:2px auto 14px; width:fit-content; max-width:100%;
+    align-items:center; justify-content:center; gap:12px;
+    background:linear-gradient(180deg,#ffd98a,var(--amber)); color:#5c3d00;
+    border-radius:999px; padding:10px 32px;
+    box-shadow:0 10px 24px rgba(0,0,0,.4);
+  }
+  .clear-banner.show{ display:flex; animation:clear-banner-in .65s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes clear-banner-in{
+    0%{ opacity:0; transform:translateY(-14px) scale(.7); }
+    55%{ opacity:1; transform:translateY(3px) scale(1.06); }
+    75%{ transform:translateY(-2px) scale(.98); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .clear-icon{
+    width:40px; height:40px; flex:0 0 auto; border-radius:50%;
+    background:rgba(255,255,255,.7); display:flex; align-items:center; justify-content:center;
+    font-size:1.35rem; color:#8a5a00;
+    animation:clear-icon-bob 1.6s ease-in-out .7s infinite;
+  }
+  @keyframes clear-icon-bob{
+    0%,100%{ transform:rotate(-4deg); }
+    50%{ transform:translateY(-3px) rotate(4deg); }
+  }
+  .clear-letters{ font-size:1.9rem; font-weight:800; letter-spacing:.04em; line-height:1; }
+  .clear-letter{ display:inline-block; animation:clear-letter-in .55s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes clear-letter-in{
+    0%{ opacity:0; transform:translateY(10px) scale(.4) rotate(-8deg); }
+    60%{ opacity:1; transform:translateY(-4px) scale(1.25) rotate(3deg); }
+    100%{ opacity:1; transform:translateY(0) scale(1) rotate(0deg); }
+  }
+  .clear-sparkle{
+    position:absolute; left:50%; top:50%; width:8px; height:8px; border-radius:50%;
+    pointer-events:none; animation:clear-sparkle .95s ease-out both;
+  }
+  @keyframes clear-sparkle{
+    0%{ opacity:0; transform:translate(0,0) scale(.4); }
+    25%{ opacity:1; }
+    100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.15); }
+  }
+  .clear-panel{
+    display:none; text-align:center; margin:16px auto 0; max-width:440px; padding-bottom:6px;
+  }
+  .clear-panel.show{ display:block; animation:clear-panel-in .5s ease-out .3s both; }
+  @keyframes clear-panel-in{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .clear-game{ color:var(--sub); font-size:.9rem; margin:0; }
+  .clear-stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0 4px;
+  }
+  .clear-stat .k{ font-size:.75rem; color:var(--sub); font-weight:700; }
+  .clear-stat .v{ font-size:1.25rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .clear-best{
+    display:inline-block; margin:10px 0 0; border-radius:999px; padding:4px 14px;
+    background:var(--amber); color:#5c3d00; font-size:.9rem; font-weight:800;
+  }
+  .clear-record{ color:var(--sub); font-size:.9rem; margin:10px 0 0; }
+  .clear-text{ color:var(--sub); line-height:1.7; margin:6px 0 0; }
+  .clear-actions{ display:flex; gap:8px; margin-top:16px; }
+  .clear-actions .btn{ flex:1; border-radius:999px; padding:13px 6px; white-space:nowrap; }
+  .clear-sound{ margin-top:10px; }
+  .records{ text-align:center; color:var(--sub); font-size:.88rem; margin-top:14px; line-height:1.7; }
+  .records b{ color:var(--ink); }
+  .howto{ color:var(--sub); font-size:.92rem; line-height:1.75; }
+  .howto b{ color:var(--ink); }
+  .howto li{ margin-bottom:4px; }
+  ul.howto{ padding-left:1.2em; margin:6px 0 0; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="lead">
+    <h1><span class="moon">☾</span> 星座ナンプレ</h1>
+    <p>暗闇の盤面で、同じ数字の手がかりが色と線の形で結ばれた6×6ナンプレ</p>
+  </div>
+
+  <!-- ===== tutorial (top) ===== -->
+  <section class="card" id="tutorial" aria-label="チュートリアル">
+    <h2><span class="tag">まずは体験</span>色と灯りの読み方</h2>
+    <p class="tut-text" id="tutText"></p>
+    <div class="board small" id="tutBoard" aria-label="チュートリアルの盤面"></div>
+    <p class="tut-msg" id="tutMsg" aria-live="polite"></p>
+    <div class="tut-actions" id="tutActions"></div>
+  </section>
+
+  <!-- ===== game ===== -->
+  <section class="card" id="game" aria-label="ゲーム">
+    <div class="difficulty" role="group" aria-label="難易度">
+      <button type="button" data-diff="easy" aria-pressed="true">
+        <span class="diff-name">やさしい</span>
+        <span class="diff-desc">手がかり多め<br>明かりふつう</span>
+      </button>
+      <button type="button" data-diff="normal" aria-pressed="false">
+        <span class="diff-name">ふつう</span>
+        <span class="diff-desc">手がかりふつう<br>明かりふつう</span>
+      </button>
+      <button type="button" data-diff="hard" aria-pressed="false">
+        <span class="diff-name">むずかしい</span>
+        <span class="diff-desc">手がかり少なめ<br>明かり狭め</span>
+      </button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">タイム</div><div class="v" id="stTime">0:00</div></div>
+      <div class="stat"><div class="k">明るさ</div><div class="v amber" id="stLight">0%</div></div>
+      <div class="stat"><div class="k">ミス</div><div class="v" id="stMiss">0</div></div>
+      <div class="stat"><div class="k">ヒント</div><div class="v" id="stHint">0</div></div>
+    </div>
+    <div class="lightbar" aria-hidden="true"><div id="lightFill"></div></div>
+
+    <div class="clear-banner" id="clearBanner" role="status" aria-label="クリア！">
+      <span class="clear-sparkle" aria-hidden="true" style="background:#ff8fa3;--dx:-86px;--dy:-30px;animation-delay:.05s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#57d9c5;--dx:-104px;--dy:12px;animation-delay:.15s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#4cc9f0;--dx:-48px;--dy:-42px;animation-delay:.25s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#57d9c5;--dx:86px;--dy:-30px;animation-delay:.1s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#ff8fa3;--dx:104px;--dy:12px;animation-delay:.2s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#c39bff;--dx:48px;--dy:-42px;animation-delay:.3s"></span>
+      <span class="clear-icon" aria-hidden="true">☾</span>
+      <span class="clear-letters" aria-hidden="true"><span class="clear-letter" style="animation-delay:.12s">ク</span><span class="clear-letter" style="animation-delay:.21s">リ</span><span class="clear-letter" style="animation-delay:.3s">ア</span><span class="clear-letter" style="animation-delay:.39s">！</span></span>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board" id="board" aria-label="ナンプレ盤面"></div>
+    </div>
+
+    <p class="msg info play-only" id="msg" aria-live="polite"></p>
+
+    <div class="pad play-only" id="pad" aria-label="数字パッド"></div>
+    <div class="color-pad play-only" id="colorPad" aria-label="色メモパッド" hidden></div>
+    <div class="tools play-only">
+      <button class="btn" id="memoBtn" aria-pressed="false">✎ メモ</button>
+      <button class="btn" id="eraseBtn">メモを消す</button>
+      <button class="btn" id="hintBtn">🕯 灯りを増やす</button>
+    </div>
+    <div class="subtools play-only">
+      <button class="btn ghost" id="restartBtn">最初から</button>
+      <button class="btn ghost" id="newBtn">新しい問題</button>
+      <button class="btn ghost" id="soundBtn" aria-pressed="true">音：オン</button>
+    </div>
+
+    <div class="clear-panel" id="clearBox">
+      <p class="clear-game">星座ナンプレ</p>
+      <div class="clear-stats">
+        <div class="clear-stat"><div class="k">タイム</div><div class="v" id="clearTime">0:00</div></div>
+        <div class="clear-stat"><div class="k">ミス</div><div class="v" id="clearMiss">0回</div></div>
+        <div class="clear-stat"><div class="k">ヒント</div><div class="v" id="clearHint">0回</div></div>
+        <div class="clear-stat"><div class="k">ベスト</div><div class="v" id="clearBest">—</div></div>
+      </div>
+      <p><span class="clear-best" id="clearBestBadge" hidden>自己ベスト更新！</span></p>
+      <p class="clear-record" id="clearRecord"></p>
+      <p class="clear-text">暗闇だった盤面が、全部見えるようになったね。</p>
+      <div class="clear-actions">
+        <button class="btn primary" id="clearNewBtn">次の問題へ</button>
+        <button class="btn" id="clearRestartBtn">同じ問題をもう一度</button>
+      </div>
+      <button class="btn ghost clear-sound" id="clearSoundBtn" aria-pressed="true">音：オン</button>
+    </div>
+
+    <p class="board-note play-only">暗い<b>星</b>をタップすると、同じ色・同じ形の星だけが光るよ。見えている数字の下には、その数字の色・図形の小さい印が出るから、同じ色の暗い星がどの数字か分かる。<b>メモモード</b>では数字だけでなく<b>色</b>も、<b>暗いマスにも</b>メモできるよ（数字を置けるのは明かりの中だけ）。色と数字の対応は問題ごとに変わるよ。</p>
+    <p class="records play-only" id="records"></p>
+  </section>
+
+  <section class="card" aria-label="ルール">
+    <h2>ルール</h2>
+    <ul class="howto">
+      <li>1〜6を、<b>各行・各列・2×3ブロック</b>に1回ずつ置く。</li>
+      <li>最初は一か所だけ灯りがある。暗いマスの<b>星</b>が手がかりの位置（数字は読めない）。</li>
+      <li>星と線は数字ごとに<b>色・線の形・星の形</b>が違う。<b>同じ色同士は同じ数字</b>で、違う色は違う数字だよ。色と数字の対応は<b>問題ごとに変わる</b>から、覚えても次には使えない。</li>
+      <li>見えている数字（手がかりも、置いた数字も）の下には、その数字の<b>色・図形の小さい印</b>が出る。だから<b>同じ色の暗い星はその数字</b>だと分かる。まだ出ていない色は、どの数字か推理で決めてね。</li>
+      <li><b>メモモード</b>では、空きマスに数字の候補だけでなく<b>色</b>もメモできるよ。<b>暗いマスにもメモだけは付けられる</b>けど、数字を置けるのは明かりの中のマスだけだよ（メモの正誤は判定しない）。</li>
+      <li><b>正しく置くと周りが照らされ</b>、見える範囲が広がる。新しい手がかりが明るくなるたび、その色の星全部の数字が分かるようになるよ。</li>
+      <li>間違った数字は置けず、ミスになる。迷ったらメモや「灯りを増やす」を使って。</li>
+      <li>難易度は<b>やさしい・ふつう・むずかしい</b>の3段階だよ。<b>やさしい</b>はふつうと同じ明かりの広さで、手がかりが多め。記録と途中経過は難易度ごとに保存されるから、行き来しても消えない。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ===== adjustable constants ===== */
+var LANTERN_CANDIDATES = 12; // lantern spots simulated per candidate puzzle
+var STORE_KEY = "dakunanpure-v2";
+var OLD_STORE_KEY = "dakunanpure-v1"; // pre-difficulty saves migrate to ふつう
+
+/* ===== difficulty =====
+   Three levels. やさしい (the default) shines exactly as wide as
+   ふつう -- the same 3x3 opening/hint lantern -- and is easier only
+   through the puzzle itself: more clues, and an opening lantern
+   chosen to reveal more colours. ふつう keeps the original tuning
+   (14 clues, 3x3 opening light) and むずかしい is unchanged (fewer
+   clues, narrower lantern). Placed numbers always light their 3x3
+   neighbourhood, whatever the level. Every level's boards are still
+   picked by the same simulation: deducible to the end from the
+   visible information alone. Records and in-progress games are
+   kept separately per level. */
+function lightOffsets(kind){
+  var out=[], dr, dc;
+  for(dr=-2;dr<=2;dr++) for(dc=-2;dc<=2;dc++){
+    if(kind==="cross" && Math.abs(dr)+Math.abs(dc)>1) continue;
+    if(kind==="diamond" && Math.abs(dr)+Math.abs(dc)>2) continue;
+    if(kind==="square" && (Math.abs(dr)>1||Math.abs(dc)>1)) continue;
+    out.push([dr,dc]);
+  }
+  return out;
+}
+var DIFFICULTIES={
+  easy:{
+    label:"やさしい", clueTarget:17, minCluesPerDigit:2,
+    lanternLight:"square", openingColors:3, genTries:16
+  },
+  normal:{
+    label:"ふつう", clueTarget:14, minCluesPerDigit:2,
+    lanternLight:"square", openingColors:2, genTries:28
+  },
+  hard:{
+    label:"むずかしい", clueTarget:11, minCluesPerDigit:1,
+    lanternLight:"cross", openingColors:1, genTries:40
+  }
+};
+var DIFFICULTY_KEYS=["easy","normal","hard"];
+function diffConfig(key){ return DIFFICULTIES[key]||DIFFICULTIES.easy; }
+var PLACED_LIGHT=lightOffsets("square"); // around a placed number, all levels
+
+/* One style per number: colour + line dash + star shape, so groups can
+   be told apart by shape even where colours look close. Which style a
+   number gets is shuffled for every puzzle (state.colorPerm), so the
+   colour itself never gives the number away. */
+var GROUP_STYLES=[
+  {color:"#ff7086", name:"さくら色", dash:"",            dashName:"実線",     shape:"circle",   shapeName:"丸"},
+  {color:"#ffb340", name:"オレンジ", dash:"15 8",        dashName:"長い破線", shape:"diamond",  shapeName:"ひし形"},
+  {color:"#ffe45e", name:"黄色",     dash:"0.1 9",       dashName:"点線",     shape:"triangle", shapeName:"三角"},
+  {color:"#4fe3a5", name:"緑",       dash:"17 7 3 7",    dashName:"一点鎖線", shape:"square",   shapeName:"四角"},
+  {color:"#4cc9f0", name:"水色",     dash:"7 7",         dashName:"短い破線", shape:"pentagon", shapeName:"五角形"},
+  {color:"#c39bff", name:"紫",       dash:"17 7 3 7 3 7",dashName:"二点鎖線", shape:"hexagon",  shapeName:"六角形"}
+];
+function styleFor(perm, digit){ return GROUP_STYLES[perm[digit-1]]; }
+function styleLabel(style){ return style.name+"・"+style.dashName+"・"+style.shapeName; }
+/* star-like fill for a shape: a white highlight in the upper left over
+   the group colour, so the colour stays identifiable but looks glossy */
+function sparkleBackground(color){
+  return "radial-gradient(circle at 32% 26%, rgba(255,255,255,.98) 0 6%,"
+    +" rgba(255,255,255,.38) 16%, rgba(255,255,255,0) 34%),"
+    +" linear-gradient(145deg, rgba(255,255,255,.3), rgba(255,255,255,0) 36%), "
+    +color;
+}
+
+/* ===== tiny helpers ===== */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function idx(r,c){ return r*6+c; }
+function rowOf(i){ return Math.floor(i/6); }
+function colOf(i){ return i%6; }
+function blockOf(i){ return Math.floor(rowOf(i)/2)*2 + Math.floor(colOf(i)/3); }
+function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return m+":"+(s<10?"0":"")+s; }
+
+/* ===== sudoku generation (6x6, unique solution) ===== */
+var UNITS=[], PEERS=[];
+(function(){
+  var k,j,br,bc,dr,dc,u;
+  for(k=0;k<6;k++){
+    u=[]; for(j=0;j<6;j++) u.push(idx(k,j)); UNITS.push(u);
+    u=[]; for(j=0;j<6;j++) u.push(idx(j,k)); UNITS.push(u);
+  }
+  for(br=0;br<6;br+=2) for(bc=0;bc<6;bc+=3){
+    u=[]; for(dr=0;dr<2;dr++) for(dc=0;dc<3;dc++) u.push(idx(br+dr,bc+dc));
+    UNITS.push(u);
+  }
+  for(k=0;k<36;k++){
+    var set={};
+    UNITS.forEach(function(unit){ if(unit.indexOf(k)>=0) unit.forEach(function(x){ if(x!==k) set[x]=1; }); });
+    PEERS.push(Object.keys(set).map(Number));
+  }
+})();
+function candidates(grid,i){
+  var used={}, out=[], n;
+  PEERS[i].forEach(function(p){ used[grid[p]]=1; });
+  for(n=1;n<=6;n++) if(!used[n]) out.push(n);
+  return out;
+}
+function countSolutions(grid,cap){
+  var best=-1,bestC=null,i,cs,j,total=0;
+  for(i=0;i<36;i++) if(grid[i]===0){
+    cs=candidates(grid,i);
+    if(cs.length===0) return 0;
+    if(bestC===null||cs.length<bestC.length){ best=i;bestC=cs; if(cs.length===1) break; }
+  }
+  if(best===-1) return 1;
+  for(j=0;j<bestC.length;j++){
+    grid[best]=bestC[j]; total+=countSolutions(grid,cap); grid[best]=0;
+    if(total>=cap) return total;
+  }
+  return total;
+}
+function makeSolution(){
+  var grid=new Array(36).fill(0);
+  function fill(pos){
+    if(pos===36) return true;
+    var cs=shuffle(candidates(grid,pos)), j;
+    for(j=0;j<cs.length;j++){ grid[pos]=cs[j]; if(fill(pos+1)) return true; grid[pos]=0; }
+    return false;
+  }
+  fill(0); return grid;
+}
+function digClues(solution, cfg){
+  var puzzle=solution.slice(), order=shuffle(Array.from({length:36},function(_,i){return i;}));
+  var clues=36, perDigit={};
+  solution.forEach(function(v){ perDigit[v]=(perDigit[v]||0)+1; });
+  for(var k=0;k<order.length&&clues>cfg.clueTarget;k++){
+    var i=order[k], keep=puzzle[i];
+    if(perDigit[keep]<=cfg.minCluesPerDigit) continue;
+    puzzle[i]=0;
+    if(countSolutions(puzzle.slice(),2)!==1) puzzle[i]=keep;
+    else { clues--; perDigit[keep]--; }
+  }
+  return puzzle;
+}
+/* ---- deduction simulation under the colour visibility ----
+   Visible: lit numbers; dark clues partitioned into colour groups
+   (same colour = same digit, different colours = different digits);
+   a lit clue carries its colour/shape as a small mark under the
+   digit, so a group
+   whose colour matches a lit clue is known to be that digit, and a
+   group whose colour has not appeared in the light yet is none of the
+   lit clue digits. Placed numbers also show their colour/shape mark, which
+   reveals their group too; the simulation deliberately ignores that
+   extra information, so a board it calls deducible stays deducible.
+   Nothing else: the player is not assumed to remember anything. */
+function popcount(m){ var n=0; while(m){ m&=m-1; n++; } return n; }
+function maskBits(m){ var out=[]; for(var n=1;n<=6;n++) if(m&(1<<n)) out.push(n); return out; }
+function matchingExists(domains, forbiddenMask){
+  /* assign each domain a distinct digit not in forbiddenMask */
+  var order=domains.map(function(d,i){return i;}).sort(function(a,b){return popcount(domains[a])-popcount(domains[b]);});
+  var used=forbiddenMask;
+  function go(k){
+    if(k===order.length) return true;
+    var bits=maskBits(domains[order[k]]&~used);
+    for(var j=0;j<bits.length;j++){
+      used|=(1<<bits[j]);
+      if(go(k+1)) return true;
+      used&=~(1<<bits[j]);
+    }
+    return false;
+  }
+  return go(0);
+}
+function addLight(lit, cell, offsets){
+  var r=rowOf(cell), c=colOf(cell);
+  offsets.forEach(function(o){
+    var rr=r+o[0], cc=c+o[1];
+    if(rr>=0&&rr<6&&cc>=0&&cc<6) lit[idx(rr,cc)]=true;
+  });
+}
+function litArray(puzzle, lantern, filled, cfg){
+  var lit=new Array(36).fill(false);
+  addLight(lit, lantern, lightOffsets(cfg.lanternLight));
+  for(var i=0;i<36;i++) if(filled[i]) addLight(lit, i, PLACED_LIGHT);
+  return lit;
+}
+function computeDomains(puzzle, lit, known, strong){
+  var i, d, groups={}, litDigitMask=0;
+  for(i=0;i<36;i++){
+    if(puzzle[i]!==0&&lit[i]) litDigitMask|=(1<<puzzle[i]);
+    if(puzzle[i]!==0&&!lit[i]){ (groups[puzzle[i]]=groups[puzzle[i]]||[]).push(i); }
+  }
+  var groupKeys=Object.keys(groups).map(Number);
+  var cand={};
+  function refreshCand(){
+    groupKeys.forEach(function(g){
+      /* a lit clue of this digit shows the group's colour: known.
+         Otherwise the colour has not appeared in the light, so the
+         digit is none of the lit clue digits. */
+      if(litDigitMask&(1<<g)){ cand[g]=1<<g; return; }
+      var excl=litDigitMask;
+      groups[g].forEach(function(cell){
+        PEERS[cell].forEach(function(p){ if(known[p]) excl|=(1<<known[p]); });
+      });
+      cand[g]=0x7e&~excl;
+    });
+    /* different groups are different digits: matching pruning */
+    var changed=true, guard=0;
+    while(changed&&guard++<20){
+      changed=false;
+      groupKeys.forEach(function(g){
+        maskBits(cand[g]).forEach(function(n){
+          var others=groupKeys.filter(function(k){return k!==g;}).map(function(k){return cand[k];});
+          if(!matchingExists(others, 1<<n)){ cand[g]&=~(1<<n); changed=true; }
+        });
+      });
+    }
+  }
+  /* a group narrowed to one digit makes its stars known numbers */
+  for(var iter=0;iter<20;iter++){
+    refreshCand();
+    var added=false;
+    groupKeys.forEach(function(g){
+      if(popcount(cand[g])===1){
+        var n=maskBits(cand[g])[0];
+        groups[g].forEach(function(cell){ if(known[cell]!==n){ known[cell]=n; added=true; } });
+      }
+    });
+    if(!added) break;
+  }
+  refreshCand();
+  var dom=new Array(36);
+  for(i=0;i<36;i++){
+    if(known[i]) dom[i]=1<<known[i];
+    else if(puzzle[i]!==0) dom[i]=cand[puzzle[i]]||0x7e;
+    else{
+      var excl2=0;
+      PEERS[i].forEach(function(p){ if(known[p]) excl2|=(1<<known[p]); });
+      dom[i]=0x7e&~excl2;
+    }
+  }
+  if(strong){
+    for(var round=0;round<20;round++){
+      var changed2=false;
+      UNITS.forEach(function(unit){
+        var knownMask=0;
+        unit.forEach(function(cell){ if(known[cell]) knownMask|=(1<<known[cell]); });
+        unit.forEach(function(cell){
+          if(known[cell]) return;
+          maskBits(dom[cell]).forEach(function(n){
+            var others=unit.filter(function(x){return x!==cell&&!known[x];}).map(function(x){return dom[x];});
+            if(!matchingExists(others, knownMask|(1<<n))){ dom[cell]&=~(1<<n); changed2=true; }
+          });
+        });
+      });
+      groupKeys.forEach(function(g){
+        var inter=cand[g];
+        groups[g].forEach(function(cell){ inter&=dom[cell]; });
+        groups[g].forEach(function(cell){
+          var nd=dom[cell]&inter;
+          if(nd!==dom[cell]){ dom[cell]=nd; changed2=true; }
+        });
+      });
+      if(!changed2) break;
+    }
+  }
+  return dom;
+}
+function simProgress(puzzle, lantern, cfg){
+  var filled=new Array(36).fill(0), simple=0, hidden=0, hard=0;
+  for(var step=0;step<60;step++){
+    var lit=litArray(puzzle,lantern,filled,cfg);
+    var known=new Array(36).fill(0), i;
+    for(i=0;i<36;i++){
+      if(puzzle[i]!==0&&lit[i]) known[i]=puzzle[i];
+      if(filled[i]) known[i]=filled[i];
+    }
+    var dom=computeDomains(puzzle,lit,known,false);
+    var placed=[];
+    for(i=0;i<36;i++)
+      if(lit[i]&&puzzle[i]===0&&!filled[i]&&popcount(dom[i])===1)
+        placed.push([i,maskBits(dom[i])[0],'simple']);
+    if(!placed.length){
+      UNITS.forEach(function(unit){
+        var present=0;
+        unit.forEach(function(cell){ if(known[cell]) present|=(1<<known[cell]); });
+        for(var d=1;d<=6;d++){
+          if(present&(1<<d)) continue;
+          var possible=unit.filter(function(cell){ return !known[cell]&&(dom[cell]&(1<<d)); });
+          if(possible.length===1){
+            var cell=possible[0];
+            if(lit[cell]&&puzzle[cell]===0&&!filled[cell]&&popcount(dom[cell])>1)
+              placed.push([cell,d,'hidden']);
+          }
+        }
+      });
+    }
+    if(!placed.length){
+      dom=computeDomains(puzzle,lit,known,true);
+      for(i=0;i<36;i++)
+        if(lit[i]&&puzzle[i]===0&&!filled[i]&&popcount(dom[i])===1)
+          placed.push([i,maskBits(dom[i])[0],'hard']);
+    }
+    if(!placed.length) break;
+    var seen={};
+    placed.forEach(function(p){
+      if(seen[p[0]]) return; seen[p[0]]=1;
+      filled[p[0]]=p[1];
+      if(p[2]==='simple') simple++; else if(p[2]==='hidden') hidden++; else hard++;
+    });
+  }
+  var empties=puzzle.filter(function(v){return v===0;}).length;
+  var count=filled.filter(Boolean).length;
+  return {filled:count, empties:empties, simple:simple, hidden:hidden, hard:hard, complete:count>=empties};
+}
+function lanternOptions(puzzle, cfg){
+  var opts=[], offsets=lightOffsets(cfg.lanternLight);
+  for(var i=0;i<36;i++){
+    var r=rowOf(i), c=colOf(i), clueN=0, emptyN=0, digits={};
+    offsets.forEach(function(o){
+      var rr=r+o[0], cc=c+o[1];
+      if(rr<0||rr>5||cc<0||cc>5) return;
+      var v=puzzle[idx(rr,cc)];
+      if(v!==0){ clueN++; digits[v]=1; } else emptyN++;
+    });
+    /* a lit clue reveals its whole colour group, so the opening light
+       should show only a few colours (more on やさしい, fewer on
+       むずかしい): enough to start deducing, not so many that the
+       dark board is already read */
+    if(clueN>=1&&emptyN>=2)
+      opts.push({cell:i, score:-Math.abs(Object.keys(digits).length-cfg.openingColors)*6
+        +emptyN+(clueN+emptyN)}); /* prefer a lantern whose light is not clipped by the edge */
+  }
+  opts.sort(function(a,b){return b.score-a.score;});
+  return opts.slice(0,LANTERN_CANDIDATES);
+}
+/* how a simulated board is rated at each level: finishing by deduction
+   always dominates; やさしい then prefers plain sailing, ふつう a mix,
+   むずかしい the deeper steps */
+function simScore(sim, key){
+  if(key==="easy")
+    return sim.filled*100 - sim.hard*6 - Math.min(sim.hidden,8)*2;
+  if(key==="hard")
+    return sim.filled*100 + Math.min(sim.hidden,10)*2 + Math.min(sim.hard,6)*4;
+  return sim.filled*100 - Math.abs(sim.hard-2)*6 + Math.min(sim.hidden,8)*3;
+}
+function simGoodEnough(sim, key, tries){
+  if(!sim.complete) return false;
+  if(key==="easy") return tries>=4;
+  if(key==="hard") return sim.hidden+sim.hard>=8 && tries>=14;
+  return sim.hidden>=5 && sim.hard>=1 && sim.hard<=3 && tries>=9;
+}
+function generatePuzzle(key){
+  var cfg=diffConfig(key);
+  var best=null, bestScore=-Infinity;
+  for(var t=0;t<cfg.genTries;t++){
+    var sol=makeSolution(), puz=digClues(sol,cfg);
+    var opts=lanternOptions(puz,cfg), bestLan=null, bestLanScore=-Infinity;
+    opts.forEach(function(o){
+      var sim=simProgress(puz,o.cell,cfg);
+      var s=simScore(sim,key) + o.score*1.5;
+      if(s>bestLanScore){ bestLanScore=s; bestLan={lantern:o.cell, sim:sim}; }
+    });
+    if(!bestLan) continue;
+    var score=simScore(bestLan.sim,key) + Math.random();
+    if(score>bestScore){
+      bestScore=score;
+      best={solution:sol,puzzle:puz,lantern:bestLan.lantern,sim:bestLan.sim};
+    }
+    if(simGoodEnough(best.sim,key,t)) break;
+  }
+  if(best) return best;
+  var s2=makeSolution(), p2=digClues(s2,cfg);
+  return {solution:s2,puzzle:p2,lantern:14,sim:null};
+}
+
+/* ===== sound: small knock only ===== */
+var audioCtx=null;
+function knock(freq, dur, gainVal){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime;
+    var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*0.45),t+dur);
+    g.gain.setValueAtTime(gainVal,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+0.02);
+  }catch(e){}
+}
+
+/* ===== state =====
+   state holds the current difficulty's game, with clears/best as a
+   mirror of that difficulty's record. state.games / state.records
+   keep every difficulty's in-progress game and record, so switching
+   difficulty never loses the other levels' progress. */
+var state={
+  difficulty:"easy",
+  solution:[], puzzle:[], filled:{}, hintFilled:{}, memos:{},
+  lanterns:[], selected:-1, memoMode:false, colorPerm:[0,1,2,3,4,5],
+  colorMemos:{}, /* cell index -> [GROUP_STYLES indices] noted on that
+     cell ("orange goes here"); never judged */
+  misses:0, hints:0, elapsed:0, running:false, cleared:false,
+  clearIsBest:false,
+  sound:true, clears:0, best:null, startedAt:0,
+  games:{easy:null, normal:null, hard:null},
+  records:{
+    easy:{clears:0,best:null},
+    normal:{clears:0,best:null},
+    hard:{clears:0,best:null}
+  }
+};
+function snapshotGame(){
+  return {
+    solution:state.solution, puzzle:state.puzzle, filled:state.filled,
+    hintFilled:state.hintFilled, memos:state.memos, lanterns:state.lanterns,
+    misses:state.misses, hints:state.hints, elapsed:currentElapsed(),
+    cleared:state.cleared, clearIsBest:state.clearIsBest,
+    colorPerm:state.colorPerm, colorMemos:state.colorMemos
+  };
+}
+function cleanColorMemos(raw){
+  /* colour notes are per cell; an old save's per-colour digit notes
+     (an array) are simply dropped */
+  var out={};
+  if(raw && typeof raw==="object" && !Array.isArray(raw)){
+    Object.keys(raw).forEach(function(k){
+      var arr=raw[k];
+      if(Array.isArray(arr)){
+        var clean=arr.filter(function(v,ix){
+          return v>=0&&v<=5&&arr.indexOf(v)===ix;
+        });
+        if(clean.length) out[k]=clean;
+      }
+    });
+  }
+  return out;
+}
+function validGame(d){
+  return !!(d && Array.isArray(d.solution) && d.solution.length===36
+    && Array.isArray(d.puzzle) && d.puzzle.length===36);
+}
+function applyGame(d){
+  state.solution=d.solution; state.puzzle=d.puzzle; state.filled=d.filled||{};
+  state.hintFilled=d.hintFilled||{}; state.memos=d.memos||{};
+  state.lanterns=d.lanterns||[]; state.misses=d.misses||0; state.hints=d.hints||0;
+  state.elapsed=d.elapsed||0; state.cleared=!!d.cleared;
+  state.clearIsBest=!!d.clearIsBest;
+  state.colorPerm=(Array.isArray(d.colorPerm)&&d.colorPerm.length===6)
+    ? d.colorPerm : shuffle([0,1,2,3,4,5]);
+  state.colorMemos=cleanColorMemos(d.colorMemos);
+  state.selected=-1; state.memoMode=false;
+}
+function cleanBest(b){
+  /* a best of 0 seconds can only come from the old clear-time bug
+     (the clock was read after the game was marked cleared); drop it
+     so it does not sit unbeatable at 0:00 forever */
+  if(!b || !(b.time>0)) return null;
+  return {time:b.time, misses:b.misses||0, hints:b.hints||0};
+}
+function syncRecord(){
+  state.records[state.difficulty]={clears:state.clears, best:state.best};
+}
+function loadRecord(key){
+  var r=state.records[key]||{clears:0,best:null};
+  state.clears=r.clears||0; state.best=cleanBest(r.best);
+}
+function save(){
+  try{
+    syncRecord();
+    if(state.puzzle.length===36)
+      state.games[state.difficulty]=snapshotGame();
+    var data={
+      difficulty:state.difficulty, sound:state.sound,
+      easyDefaultApplied:true,
+      games:state.games, records:state.records
+    };
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(!d || typeof d!=="object") return false;
+      state.sound=d.sound!==false;
+      if(DIFFICULTIES[d.difficulty]) state.difficulty=d.difficulty;
+      DIFFICULTY_KEYS.forEach(function(key){
+        if(d.games && validGame(d.games[key])) state.games[key]=d.games[key];
+        var r=d.records && d.records[key];
+        if(r) state.records[key]={clears:r.clears||0, best:cleanBest(r.best)};
+      });
+      /* やさしい became the default after these saves were written
+         (ふつう was the old default, so a saved ふつう may never have
+         been chosen): land on やさしい once, keeping every level's
+         game and record. From then on the chosen difficulty is
+         remembered as before. */
+      if(!d.easyDefaultApplied) state.difficulty="easy";
+      loadRecord(state.difficulty);
+      if(state.games[state.difficulty]){
+        applyGame(state.games[state.difficulty]);
+        save(); /* persist the one-time default switch */
+        return true;
+      }
+      return false; /* saved data exists, but no game at this difficulty yet */
+    }
+    /* migrate a pre-difficulty save: its game and record become ふつう,
+       while the game opens on the やさしい default (init generates a
+       fresh やさしい board; the migrated ふつう game stays saved) */
+    var oldRaw=localStorage.getItem(OLD_STORE_KEY);
+    if(!oldRaw) return false;
+    var old=JSON.parse(oldRaw);
+    if(!validGame(old)) return false;
+    state.difficulty="easy";
+    state.sound=old.sound!==false;
+    state.games.normal=old;
+    state.records.normal={clears:old.clears||0, best:cleanBest(old.best)};
+    loadRecord("easy");
+    return false;
+  }catch(e){ return false; }
+}
+function currentElapsed(){
+  /* running alone decides whether the clock is live. Gating this on
+     !cleared as well once threw away everything since the last freeze
+     when the clear screen read the time, reporting 0:00. After a
+     clear freezeTimer() sets running=false, so the clock still stops. */
+  if(state.running)
+    return state.elapsed + Math.floor((Date.now()-state.startedAt)/1000);
+  return state.elapsed;
+}
+function startTimer(){
+  state.startedAt=Date.now(); state.running=true;
+}
+function freezeTimer(){
+  state.elapsed=currentElapsed(); state.running=false;
+}
+
+/* ===== light ===== */
+function litSet(){
+  var lit=new Array(36).fill(false);
+  if(state.cleared) return lit.fill(true);
+  /* lanterns (the opening one and hint ones) shine as wide as the
+     difficulty says; placed numbers always light their 3x3 */
+  var lanternLight=lightOffsets(diffConfig(state.difficulty).lanternLight);
+  state.lanterns.forEach(function(s){ addLight(lit, s, lanternLight); });
+  Object.keys(state.filled).forEach(function(k){ addLight(lit, +k, PLACED_LIGHT); });
+  return lit;
+}
+function cellValue(i){
+  if(state.puzzle[i]!==0) return state.puzzle[i];
+  if(state.filled[i]) return state.filled[i];
+  return 0;
+}
+function isClue(i){ return state.puzzle[i]!==0; }
+function emptyTotal(){ return state.puzzle.filter(function(v){return v===0;}).length; }
+function filledCount(){ return Object.keys(state.filled).length; }
+
+/* ===== board DOM ===== */
+var cellEls=[];
+function buildBoard(el, onTap){
+  el.innerHTML=""; var cells=[];
+  for(var r=0;r<6;r++){
+    for(var c=0;c<6;c++){
+      (function(r,c){
+        var b=document.createElement("button");
+        b.type="button"; b.className="cell";
+        if(c===2) b.classList.add("br");
+        if(r===1||r===3) b.classList.add("bb");
+        b.innerHTML='<span class="digit"></span><span class="memo"></span><span class="mark"></span>';
+        b.addEventListener("click",function(){ onTap(idx(r,c)); });
+        el.appendChild(b); cells.push(b);
+      })(r,c);
+    }
+  }
+  var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("class","constellation");
+  svg.setAttribute("viewBox","0 0 600 600");
+  svg.setAttribute("aria-hidden","true");
+  el.appendChild(svg);
+  cells.svg=svg;
+  return cells;
+}
+
+/* ===== constellation: dark clues of the same number, in colour =====
+   Every number gets a colour, a line style and a star shape, shuffled
+   per puzzle. Dark stars of the same number are joined in that style;
+   the number itself is never shown on a dark star; the small shape
+   has a static glossy highlight and halo so the group is readable
+   without blinking. A visible number (clue or placed) shows the
+   matching colour/shape as a small glossy mark under the digit, so
+   from then on the same-coloured dark stars are known to be that
+   number -- the reward for spreading the light. Lines are masked out
+   inside the light so a line crossing the lit area never looks like it
+   connects to a lit clue. Tapping a star (or a visible number)
+   highlights only its own colour group. */
+var drawSeq=0;
+function darkGroups(puzzle, lit){
+  var groups={};
+  puzzle.forEach(function(v,i){
+    if(v!==0 && !lit[i]) (groups[v]=groups[v]||[]).push(i);
+  });
+  return groups;
+}
+function digitRevealed(puzzle, lit, digit, filled){
+  /* true once this digit is visible somewhere -- a lit clue or a placed
+     number, both showing the colour/shape mark under the digit -- so the
+     whole colour group is known to be this digit */
+  for(var i=0;i<36;i++)
+    if(puzzle[i]===digit && lit[i]) return true;
+  if(filled)
+    for(var k in filled) if(filled[k]===digit) return true;
+  return false;
+}
+function starPoints(cx, cy, shape, r){
+  var pts=[], k, angle, rad;
+  var sides={triangle:3, square:4, diamond:4, pentagon:5, hexagon:6}[shape];
+  if(!sides) return "";
+  var startAngle=(shape==="square") ? Math.PI/4 : -Math.PI/2;
+  for(k=0;k<sides;k++){
+    angle=startAngle + k*2*Math.PI/sides;
+    rad=(shape==="diamond" && k%2===1) ? r*0.62 : r;
+    pts.push((cx+rad*Math.cos(angle)).toFixed(1)+","+(cy+rad*Math.sin(angle)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+function drawConstellation(svg, puzzle, lit, highlightDigit, perm){
+  if(!svg) return;
+  var groups=darkGroups(puzzle, lit);
+  /* highlighting keys off colour, which is visible: a dark star names
+     its group by colour, and a visible number by the mark under it */
+  function cx(i){ return colOf(i)*100+50; }
+  function cy(i){ return rowOf(i)*100+50; }
+  drawSeq++;
+  var html="", gradientDefs="";
+  for(var d=1;d<=6;d++){
+    var cells=groups[d];
+    if(!cells || !cells.length) continue;
+    var style=styleFor(perm, d);
+    /* white highlight fading into the group colour: the star is glossy
+       without losing which colour it is */
+    gradientDefs+='<radialGradient id="starglow'+drawSeq+"-"+d
+      +'" cx="35%" cy="30%" r="78%">'
+      +'<stop offset="0%" stop-color="#ffffff"/>'
+      +'<stop offset="26%" stop-color="'+style.color+'"/>'
+      +'<stop offset="100%" stop-color="'+style.color+'"/></radialGradient>';
+    var hl=(d===highlightDigit);
+    var cls="const-group"+(highlightDigit?(hl?" hl":" dim"):"");
+    html+='<g class="'+cls+'">';
+    /* shortest links between the dark stars (spanning tree) */
+    if(cells.length>=2){
+      var inTree=[cells[0]], rest=cells.slice(1);
+      while(rest.length){
+        var bestA=null, bestB=null, bestDist=Infinity;
+        inTree.forEach(function(a){
+          rest.forEach(function(b){
+            var dx=cx(a)-cx(b), dy=cy(a)-cy(b), dist=dx*dx+dy*dy;
+            if(dist<bestDist){ bestDist=dist; bestA=a; bestB=b; }
+          });
+        });
+        var x1=cx(bestA), y1=cy(bestA), x2=cx(bestB), y2=cy(bestB);
+        var len=Math.sqrt(bestDist)||1, ux=(x2-x1)/len, uy=(y2-y1)/len;
+        html+='<line class="link" stroke="'+style.color+'"'
+          +(style.dash?' stroke-dasharray="'+style.dash+'"':"")
+          +' x1="'+(x1+ux*15).toFixed(1)+'" y1="'+(y1+uy*15).toFixed(1)
+          +'" x2="'+(x2-ux*15).toFixed(1)+'" y2="'+(y2-uy*15).toFixed(1)+'"/>';
+        inTree.push(bestB);
+        rest.splice(rest.indexOf(bestB),1);
+      }
+    }
+    cells.forEach(function(i){
+      var fill="url(#starglow"+drawSeq+"-"+d+")";
+      html+='<circle class="star-halo" cx="'+cx(i)+'" cy="'+cy(i)+'" r="19" fill="'
+        +style.color+'"/>';
+      if(style.shape==="circle"){
+        html+='<circle class="star" cx="'+cx(i)+'" cy="'+cy(i)+'" r="11" fill="'
+          +fill+'" fill-opacity=".96"/>';
+      }else{
+        html+='<polygon class="star" points="'+starPoints(cx(i),cy(i),style.shape,13)
+          +'" fill="'+fill+'" fill-opacity=".96"/>';
+      }
+      html+='<circle cx="'+cx(i)+'" cy="'+cy(i)+'" r="2" fill="rgba(255,255,255,.9)"/>';
+    });
+    html+="</g>";
+  }
+  /* the constellation is invisible inside the light: a blurred mask
+     over the lit cells fades every line out at the light's edge, so a
+     line between two dark stars on opposite sides disappears into the
+     light and reappears beyond it, never crossing a lit clue */
+  var defs=gradientDefs;
+  if(lit.some(Boolean)){
+    var maskId="lightmask"+drawSeq, blurId="maskblur"+drawSeq, rects="";
+    for(var j=0;j<36;j++){
+      if(lit[j]) rects+='<rect x="'+(colOf(j)*100)+'" y="'+(rowOf(j)*100)
+        +'" width="100" height="100" fill="#000"/>';
+    }
+    defs+='<filter id="'+blurId+'" x="-10%" y="-10%" width="120%" height="120%">'
+      +'<feGaussianBlur stdDeviation="7"/></filter>'
+      +'<mask id="'+maskId+'" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">'
+      +'<rect x="0" y="0" width="600" height="600" fill="#fff"/>'
+      +'<g filter="url(#'+blurId+')">'+rects+'</g></mask>';
+    html='<g mask="url(#'+maskId+')">'+html+'</g>';
+  }
+  svg.innerHTML=(defs?"<defs>"+defs+"</defs>":"")+html;
+}
+function paintCell(el, opts){
+  /* opts: value, clue, filled, hintFilled, lit, selected, peer, same,
+     memo[] (digit notes), colorMemo[] (GROUP_STYLES indices noted as
+     "this colour goes here"), target,
+     style (the clue digit's colour style, if a clue) */
+  el.className="cell"
+    +(opts.br?" br":"")+(opts.bb?" bb":"")
+    +(opts.lit?" lit":"")
+    +(!opts.lit && opts.clue?" dark-clue":"")
+    +(opts.clue?" clue":"")
+    +(opts.filled && !opts.hintFilled?" filled":"")
+    +(opts.hintFilled?" hintfilled":"")
+    +(opts.peer?" peer":"")+(opts.same?" same":"")
+    +(!opts.lit && !opts.value
+      && ((opts.memo&&opts.memo.length)||(opts.colorMemo&&opts.colorMemo.length))
+      ? " has-dark-memo":"")
+    +(opts.selected?" selected":"")+(opts.target?" target":"");
+  var digit=el.querySelector(".digit"), memo=el.querySelector(".memo"),
+      mark=el.querySelector(".mark");
+  /* a dark clue shows only its small coloured shape (drawn by the
+     constellation overlay): the number is never rendered, not even
+     faintly. A visible number -- clue or placed -- shows the matching
+     colour/shape as a small glossy mark under the digit. */
+  if(opts.value && opts.lit){ digit.textContent=opts.value; memo.innerHTML=""; }
+  else{
+    digit.textContent="";
+    /* memos show on empty cells whether lit or still dark: a dark
+       cell can be noted (digit and colour) even though a number can
+       only be placed once the light reaches it */
+    var hasNums=!opts.value && opts.memo && opts.memo.length;
+    var hasColors=!opts.value && opts.colorMemo && opts.colorMemo.length;
+    if(hasNums || hasColors){
+      var html="";
+      if(hasNums){
+        html+='<span class="memo-nums">';
+        for(var n=1;n<=6;n++) html+="<span>"+(opts.memo.indexOf(n)>=0?n:"")+"</span>";
+        html+="</span>";
+      }
+      if(hasColors){
+        html+='<span class="memo-colors">';
+        opts.colorMemo.slice().sort(function(a,b){return a-b;}).forEach(function(si){
+          var st=GROUP_STYLES[si];
+          if(st) html+='<span class="memo-color shape-'+st.shape
+            +'" style="background:'+sparkleBackground(st.color)+'"></span>';
+        });
+        html+="</span>";
+      }
+      memo.innerHTML=html;
+    } else memo.innerHTML="";
+  }
+  if(opts.lit && opts.value && opts.style){
+    mark.className="mark show shape-"+opts.style.shape;
+    mark.style.background=sparkleBackground(opts.style.color);
+    mark.style.setProperty("--mark-color", opts.style.color);
+  }else{
+    mark.className="mark"; mark.style.background="";
+    mark.style.removeProperty("--mark-color");
+  }
+  /* a whisper of the group colour behind a dark star */
+  el.style.background=(!opts.lit && opts.clue && opts.style)
+    ? "radial-gradient(circle at 50% 50%, "+opts.style.color+"2e 0%, var(--cell-dark) 72%)"
+    : "";
+}
+
+/* ===== main game render ===== */
+var prevLit=null;
+function render(justPlaced){
+  var lit=litSet();
+  var sel=state.selected;
+  /* only a lit cell's number is visible, so peer/same shading must
+     never key off a dark star's number. The constellation highlight
+     keys off colour, which is visible on dark stars and lit clues. */
+  var selVal=(sel>=0 && lit[sel])?cellValue(sel):0;
+  var litCount=0;
+  for(var i=0;i<36;i++){
+    if(lit[i]) litCount++;
+    var peer=false, same=false;
+    if(sel>=0 && i!==sel && lit[i]){
+      if(rowOf(i)===rowOf(sel)||colOf(i)===colOf(sel)||blockOf(i)===blockOf(sel)) peer=true;
+      if(selVal && cellValue(i)===selVal) same=true;
+    }
+    var value=cellValue(i);
+    paintCell(cellEls[i],{
+      br:colOf(i)===2, bb:rowOf(i)===1||rowOf(i)===3,
+      value:value, clue:isClue(i),
+      filled:!!state.filled[i], hintFilled:!!state.hintFilled[i],
+      lit:lit[i],
+      selected:i===sel, peer:peer, same:same,
+      memo:state.memos[i]||[], colorMemo:state.colorMemos[i]||[],
+      style:(!lit[i]&&isClue(i)) ? styleFor(state.colorPerm,state.puzzle[i])
+            : (lit[i]&&value) ? styleFor(state.colorPerm,value) : null
+    });
+    if(prevLit && lit[i] && !prevLit[i]){
+      cellEls[i].classList.add("just-lit");
+    }
+    var label;
+    if(!lit[i] && isClue(i))
+      label="暗い手がかりの星（"+styleLabel(styleFor(state.colorPerm,state.puzzle[i]))+"）";
+    else if(!lit[i]) label="暗いマス";
+    else if(isClue(i))
+      label="手がかり "+state.puzzle[i]+"（"+styleLabel(styleFor(state.colorPerm,state.puzzle[i]))+"）";
+    else if(state.filled[i]) label="置いた数字 "+state.filled[i];
+    else label="空きマス";
+    if(!isClue(i) && !state.filled[i]){
+      var parts=[];
+      if(state.memos[i]&&state.memos[i].length)
+        parts.push("数字"+state.memos[i].slice().sort().join("・"));
+      if(state.colorMemos[i]&&state.colorMemos[i].length)
+        parts.push(state.colorMemos[i].map(function(si){
+          return GROUP_STYLES[si].name;
+        }).join("・"));
+      if(parts.length) label+="（メモ："+parts.join("／")+"）";
+    }
+    cellEls[i].setAttribute("aria-label",(rowOf(i)+1)+"行"+(colOf(i)+1)+"列 "+label);
+  }
+  prevLit=lit;
+  var highlightDigit=0;
+  if(sel>=0 && isClue(sel)) highlightDigit=state.puzzle[sel];
+  else if(sel>=0 && lit[sel] && state.filled[sel]) highlightDigit=state.filled[sel];
+  drawConstellation(cellEls.svg, state.puzzle, lit, highlightDigit, state.colorPerm);
+  var pct=Math.round(litCount/36*100);
+  $("stLight").textContent=pct+"%";
+  $("lightFill").style.width=pct+"%";
+  $("stMiss").textContent=state.misses;
+  $("stHint").textContent=state.hints;
+  $("stTime").textContent=fmtTime(currentElapsed());
+  /* difficulty selector */
+  document.querySelectorAll(".difficulty button").forEach(function(b){
+    b.setAttribute("aria-pressed",
+      b.dataset.diff===state.difficulty ? "true" : "false");
+  });
+  /* records (this difficulty's) */
+  var rec=diffConfig(state.difficulty).label+"：クリア <b>"+state.clears+"回</b>";
+  if(state.best) rec+="　ベスト <b>"+fmtTime(state.best.time)+"</b>（ミス"+state.best.misses+"・ヒント"+state.best.hints+"）";
+  rec+="<br>のこり <b>"+(emptyTotal()-filledCount())+"マス</b>";
+  $("records").innerHTML=rec;
+  $("soundBtn").textContent="音："+(state.sound?"オン":"オフ");
+  $("soundBtn").setAttribute("aria-pressed", state.sound?"true":"false");
+  $("clearSoundBtn").textContent="音："+(state.sound?"オン":"オフ");
+  $("clearSoundBtn").setAttribute("aria-pressed", state.sound?"true":"false");
+  /* clear form: banner above the board, panel below it, play controls
+     hidden; the completed board itself stays fully visible */
+  $("game").classList.toggle("cleared", state.cleared);
+  $("clearBanner").classList.toggle("show", state.cleared);
+  $("clearBox").classList.toggle("show", state.cleared);
+  if(state.cleared) renderClearPanel();
+  $("memoBtn").setAttribute("aria-pressed", state.memoMode?"true":"false");
+  $("pad").classList.toggle("memo-on", state.memoMode);
+  /* the colour pad appears only in memo mode; its buttons light up
+     for the colours already noted on the selected cell */
+  $("colorPad").hidden=!state.memoMode;
+  colorPadBtns.forEach(function(b, si){
+    var on=sel>=0 && (state.colorMemos[sel]||[]).indexOf(si)>=0;
+    b.setAttribute("aria-pressed", on?"true":"false");
+    b.classList.toggle("on", !!on);
+  });
+}
+function setMsg(text, kind){
+  var m=$("msg"); m.textContent=text; m.className="msg "+(kind||"info");
+}
+function renderClearPanel(){
+  document.querySelector(".clear-game").textContent=
+    "星座ナンプレ（"+diffConfig(state.difficulty).label+"）";
+  $("clearTime").textContent=fmtTime(state.elapsed);
+  $("clearMiss").textContent=state.misses+"回";
+  $("clearHint").textContent=state.hints+"回";
+  $("clearBest").textContent=state.best?fmtTime(state.best.time):"—";
+  $("clearBestBadge").hidden=!state.clearIsBest;
+  $("clearRecord").textContent=
+    diffConfig(state.difficulty).label+"のクリアは合計 "+state.clears+" 回目です";
+}
+
+/* ===== colour memo pad =====
+   Shown only in memo mode, under the digit pad: one button per
+   colour/shape. Tapping toggles that colour as a note on the
+   selected empty cell -- dark cells included -- alongside any digit
+   notes on the same cell. Only a note: nothing is judged. Saved with
+   the in-progress game; reset for a new puzzle / restart. */
+var colorPadBtns=[];
+function buildColorPad(){
+  var pad=$("colorPad");
+  pad.innerHTML=""; colorPadBtns=[];
+  GROUP_STYLES.forEach(function(style, si){
+    var b=document.createElement("button");
+    b.type="button";
+    b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label", style.name+"（"+style.shapeName+"）をメモする");
+    b.innerHTML='<span class="color-pad-shape shape-'+style.shape
+      +'" style="background:'+sparkleBackground(style.color)+'"></span>'
+      +'<span class="color-pad-name">'+style.name+'</span>';
+    b.addEventListener("click",function(){ onColorPad(si); });
+    pad.appendChild(b); colorPadBtns.push(b);
+  });
+}
+function onColorPad(si){
+  disarmButtons();
+  if(state.cleared || !state.memoMode) return;
+  var i=state.selected;
+  if(i<0 || isClue(i) || state.filled[i]){
+    setMsg("まず空きマスを選んでね。暗いマスでもいいよ。","info");
+    render(); return;
+  }
+  var memo=state.colorMemos[i]||[];
+  var pos=memo.indexOf(si);
+  if(pos>=0) memo.splice(pos,1); else memo.push(si);
+  state.colorMemos[i]=memo;
+  knock(460,0.05,0.04);
+  render(); save();
+}
+
+/* ===== game actions ===== */
+function newGame(){
+  var g=generatePuzzle(state.difficulty);
+  state.solution=g.solution; state.puzzle=g.puzzle;
+  state.filled={}; state.hintFilled={}; state.memos={};
+  state.lanterns=[g.lantern]; state.selected=-1;
+  state.colorPerm=shuffle([0,1,2,3,4,5]);
+  state.colorMemos={};
+  state.misses=0; state.hints=0; state.elapsed=0; state.cleared=false;
+  state.clearIsBest=false;
+  prevLit=null;
+  startTimer(); render(); save();
+  setMsg("一か所だけ灯りがある。見えている数字の下の印と、同じ色の星を見比べて、光るマスから解いてみて。","info");
+}
+/* Switching difficulty keeps every level's in-progress game and
+   record: the current game is stashed, the target level's saved game
+   (if any) resumes where it left off, otherwise a fresh board at
+   that level is generated. */
+function switchDifficulty(key){
+  if(!DIFFICULTIES[key] || key===state.difficulty) return;
+  disarmButtons();
+  freezeTimer();
+  save(); /* stashes the current game + record under its difficulty */
+  var fromLabel=diffConfig(state.difficulty).label;
+  state.difficulty=key;
+  loadRecord(key);
+  prevLit=null;
+  knock(360,0.06,0.05);
+  if(state.games[key] && validGame(state.games[key])){
+    applyGame(state.games[key]);
+    if(state.cleared){
+      render(); save();
+    }else{
+      startTimer(); render(); save();
+      setMsg(diffConfig(key).label+"に切り替えたよ。"
+        +(filledCount()>0?"続きから再開したよ。":"")
+        +fromLabel+"の続きは保存してあるよ。","info");
+    }
+  }else{
+    newGame();
+    setMsg(diffConfig(key).label+"の問題だよ。一か所だけ灯りがある。"
+      +fromLabel+"の続きは保存してあるよ。","info");
+  }
+}
+function restart(){
+  state.filled={}; state.hintFilled={}; state.memos={}; state.colorMemos={};
+  state.lanterns=state.lanterns.slice(0,1);
+  state.selected=-1;
+  state.misses=0; state.hints=0; state.elapsed=0; state.cleared=false;
+  state.clearIsBest=false;
+  prevLit=null;
+  startTimer(); render(); save();
+  setMsg("最初に戻したよ。灯りは一か所だけ。","info");
+}
+function onCellTap(i){
+  disarmButtons();
+  if(state.cleared){ state.selected=i; render(); return; }
+  var lit=litSet();
+  if(!lit[i] && isClue(i)){
+    /* highlight only this star's colour group; the message repeats
+       what the colours already show, nothing more */
+    state.selected=i;
+    knock(380,0.06,0.05);
+    render();
+    var style=styleFor(state.colorPerm,state.puzzle[i]);
+    var peers=darkGroups(state.puzzle,lit)[state.puzzle[i]].length-1;
+    var text;
+    if(digitRevealed(state.puzzle,lit,state.puzzle[i],state.filled))
+      text="この星は"+style.name+"のグループ。見えている「"+state.puzzle[i]+"」の下の印と同じ色・図形だから、この星も"+state.puzzle[i]+"だよ。";
+    else if(peers>0)
+      text="この星は"+style.name+"のグループで、光っている星と同じ数字だよ。この色はまだ明かりに出ていないから、どの数字かは推理で決めてね。";
+    else
+      text="この星は"+style.name+"のグループだよ。この色はまだ明かりに出ていないから、どの数字かは推理で決めてね。";
+    setMsg(text,"info");
+    return;
+  }
+  if(!lit[i]){
+    /* a dark empty cell can be selected for memos only: digit and
+       colour notes go on and off here, but placing a number still
+       waits until the light reaches the cell */
+    state.selected=i;
+    knock(200,0.06,0.04);
+    render();
+    setMsg(state.memoMode
+      ? "暗いマスだよ。メモは付けられるけど、数字を置けるのは明かりが届いてからだよ。"
+      : "まだ暗いマス。メモモードならメモだけ付けられるよ。数字を置くには、近くのマスを埋めて照らしてね。","info");
+    return;
+  }
+  state.selected=i;
+  knock(320,0.05,0.04);
+  render();
+  var value=cellValue(i);
+  if(value){
+    var litStyle=styleFor(state.colorPerm,value);
+    var darkPeers=(darkGroups(state.puzzle,lit)[value]||[]).length;
+    var head=isClue(i)?"この手がかり":"置いた数字";
+    setMsg(darkPeers>0
+      ? head+"の下の印は"+litStyle.name+"の"+litStyle.shapeName+"。光っている"+litStyle.name+"の星は、全部"+value+"だよ。"
+      : head+"の下の印は"+litStyle.name+"の"+litStyle.shapeName+"だよ。","info");
+  }
+}
+function onPad(n){
+  disarmButtons();
+  if(state.cleared) return;
+  var i=state.selected;
+  if(i<0 || isClue(i) || state.filled[i]){
+    setMsg(state.memoMode
+      ? "まず空きマスを選んでね。暗いマスでもいいよ。"
+      : "まず光っている空きマスを選んでね。","info");
+    render(); return;
+  }
+  if(state.memoMode){
+    /* memos go on dark cells too; only placing waits for the light */
+    var memo=state.memos[i]||[];
+    var pos=memo.indexOf(n);
+    if(pos>=0) memo.splice(pos,1); else memo.push(n);
+    state.memos[i]=memo;
+    knock(420,0.05,0.04);
+    render(); save(); return;
+  }
+  if(!litSet()[i]){
+    knock(120,0.07,0.05);
+    render();
+    cellEls[i].classList.add("shake");
+    setMsg("暗いマスにはまだ置けないよ。メモモードならメモだけ付けられる。明かりが届いたら置いてね。","info");
+    return;
+  }
+  if(state.solution[i]===n){
+    state.filled[i]=n;
+    delete state.memos[i];
+    delete state.colorMemos[i];
+    /* clear that digit -- and its colour -- from peers' memos */
+    var placedStyle=state.colorPerm[n-1];
+    Object.keys(state.memos).forEach(function(k){
+      var j=+k;
+      if(rowOf(j)===rowOf(i)||colOf(j)===colOf(i)||blockOf(j)===blockOf(i)){
+        state.memos[j]=(state.memos[j]||[]).filter(function(x){return x!==n;});
+      }
+    });
+    Object.keys(state.colorMemos).forEach(function(k){
+      var j=+k;
+      if(rowOf(j)===rowOf(i)||colOf(j)===colOf(i)||blockOf(j)===blockOf(i)){
+        state.colorMemos[j]=(state.colorMemos[j]||[]).filter(function(x){return x!==placedStyle;});
+      }
+    });
+    knock(240,0.1,0.12);
+    var before=prevLit?prevLit.filter(Boolean).length:0;
+    render(i);
+    var after=litSet().filter(Boolean).length;
+    if(filledCount()>=emptyTotal()){ onClear(); return; }
+    if(after>before) setMsg("正解。灯りが広がって、新しいマスが見えた！","good");
+    else setMsg("正解。その調子。","good");
+    save();
+  }else{
+    state.misses++;
+    knock(95,0.14,0.1);
+    render();
+    cellEls[i].classList.add("shake");
+    setMsg("ちがうみたい。ミス +1（行・列・ブロックと、星の色を見直してみて）","bad");
+    save();
+  }
+}
+function onHint(){
+  disarmButtons();
+  if(state.cleared) return;
+  var lit=litSet();
+  /* prefer lighting a far, still-dark clue */
+  var darkClues=[];
+  for(var i=0;i<36;i++) if(isClue(i)&&!lit[i]) darkClues.push(i);
+  state.hints++;
+  if(darkClues.length){
+    var pick=darkClues[Math.floor(Math.random()*darkClues.length)];
+    state.lanterns.push(pick);
+    knock(520,0.09,0.07);
+    render(); save();
+    setMsg("新しい灯りをともした。遠くの手がかりが読めて、その色の星の数字も分かるようになったよ。","info");
+    return;
+  }
+  /* all clues visible: fill one frontier cell */
+  var frontier=[];
+  for(var j=0;j<36;j++) if(lit[j]&&!isClue(j)&&!state.filled[j]) frontier.push(j);
+  if(!frontier.length){ state.hints--; return; }
+  var cell=(state.selected>=0 && frontier.indexOf(state.selected)>=0)
+    ? state.selected
+    : frontier[Math.floor(Math.random()*frontier.length)];
+  state.filled[cell]=state.solution[cell];
+  state.hintFilled[cell]=true;
+  delete state.memos[cell];
+  delete state.colorMemos[cell];
+  state.selected=cell;
+  knock(520,0.09,0.07);
+  render(cell); save();
+  if(filledCount()>=emptyTotal()){ onClear(); return; }
+  setMsg("1マスだけ答えを置いたよ。そこから灯りが広がる。","info");
+}
+function onClear(){
+  freezeTimer(); /* stop the clock first, while the time is still live */
+  state.cleared=true;
+  state.selected=-1;
+  state.clears++;
+  var t=state.elapsed;
+  state.clearIsBest=!state.best || t<state.best.time;
+  if(state.clearIsBest)
+    state.best={time:t, misses:state.misses, hints:state.hints};
+  render(); save();
+  /* bring the banner + completed board into view, like the assortment */
+  var reduce=window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(function(){
+    document.getElementById("game").scrollIntoView(
+      {behavior:reduce?"auto":"smooth", block:"start"});
+  });
+}
+
+/* two-tap confirm for destructive buttons */
+var armedBtn=null, armedTimer=null;
+function disarmButtons(){
+  if(armedBtn){
+    armedBtn.textContent=armedBtn.dataset.label;
+    armedBtn.classList.remove("danger-arm");
+    armedBtn=null;
+  }
+  if(armedTimer){ clearTimeout(armedTimer); armedTimer=null; }
+}
+function armable(btn, action){
+  btn.dataset.label=btn.textContent;
+  btn.addEventListener("click",function(){
+    if(armedBtn===btn){ disarmButtons(); action(); return; }
+    disarmButtons();
+    armedBtn=btn;
+    btn.textContent="ほんとに？もう一度タップ";
+    btn.classList.add("danger-arm");
+    armedTimer=setTimeout(disarmButtons,3000);
+  });
+}
+
+/* ===== tutorial =====
+   Board chosen so each step follows from what is visible:
+   the lantern lights clues 5・1・2 with their colour marks, so the
+   dark さくら色 stars (same colour as the lit 1) are known to be 1.
+   In the target's row the other empty cells share a column with a
+   さくら色 star and the rest are clues, so 1 can only go in the
+   blinking cell. Placing it lights the 4 clue at the top, whose
+   orange mark then names the remaining dark orange stars. */
+var TUT_SOLUTION=[1,6,4,3,2,5, 3,5,2,1,6,4, 4,1,6,2,5,3, 2,3,5,4,1,6, 5,2,3,6,4,1, 6,4,1,5,3,2];
+var TUT_CLUES=[1,2,6,7,11,12,13,15,22,23,24,26,32,34,35];
+var TUT_LANTERN=14, TUT_TARGET=9; /* lantern (2,2), target (1,3)=1 */
+var TUT_PERM=[0,3,5,1,4,2];      /* 1=さくら色・丸・実線, 4=オレンジ・ひし形 … */
+var tutStep=0, tutPlaced=false, tutCells=[], tutHighlight=-1, tutSelected=-1;
+function tutPuzzle(){
+  var p=new Array(36).fill(0);
+  TUT_CLUES.forEach(function(i){ p[i]=TUT_SOLUTION[i]; });
+  return p;
+}
+function tutLit(){
+  var lit=new Array(36).fill(false);
+  if(tutStep===0) return lit;
+  var sources=[TUT_LANTERN];
+  if(tutPlaced) sources.push(TUT_TARGET);
+  sources.forEach(function(s){
+    var r=rowOf(s), c=colOf(s);
+    for(var dr=-1;dr<=1;dr++) for(var dc=-1;dc<=1;dc++){
+      var rr=r+dr, cc=c+dc;
+      if(rr>=0&&rr<6&&cc>=0&&cc<6) lit[idx(rr,cc)]=true;
+    }
+  });
+  return lit;
+}
+function tutSay(text, color){
+  var msg=$("tutMsg");
+  msg.style.color=color||"var(--rose)";
+  msg.textContent=text;
+}
+function renderTut(){
+  var puzzle=tutPuzzle(), lit=tutLit();
+  for(var i=0;i<36;i++){
+    var value=puzzle[i] || (tutPlaced&&i===TUT_TARGET?TUT_SOLUTION[i]:0);
+    paintCell(tutCells[i],{
+      br:colOf(i)===2, bb:rowOf(i)===1||rowOf(i)===3,
+      value:value, clue:puzzle[i]!==0,
+      filled:tutPlaced&&i===TUT_TARGET, hintFilled:false,
+      lit:lit[i],
+      selected:i===tutSelected, peer:false, same:false, memo:[], colorMemo:[],
+      target:tutStep===2 && !tutPlaced && i===TUT_TARGET,
+      style:value?styleFor(TUT_PERM,value):null
+    });
+    var label;
+    if(!lit[i] && puzzle[i]!==0)
+      label="暗い手がかりの星（"+styleLabel(styleFor(TUT_PERM,puzzle[i]))+"）";
+    else if(!lit[i]) label="暗いマス";
+    else if(puzzle[i]!==0)
+      label="手がかり "+puzzle[i]+"（"+styleLabel(styleFor(TUT_PERM,puzzle[i]))+"）";
+    else if(tutPlaced && i===TUT_TARGET) label="置いた数字 "+TUT_SOLUTION[i];
+    else label="空きマス";
+    tutCells[i].setAttribute("aria-label",
+      "チュートリアル "+(rowOf(i)+1)+"行"+(colOf(i)+1)+"列 "+label);
+  }
+  drawConstellation(tutCells.svg, puzzle, lit,
+    tutHighlight>=0?puzzle[tutHighlight]:0, TUT_PERM);
+  var text=$("tutText"), actions=$("tutActions");
+  actions.innerHTML="";
+  function addBtn(label, cls, fn){
+    var b=document.createElement("button");
+    b.type="button"; b.className="btn "+(cls||""); b.textContent=label;
+    b.addEventListener("click",fn); actions.appendChild(b); return b;
+  }
+  if(tutStep===0){
+    text.innerHTML="盤面は<b>暗闇</b>。星が<b>手がかりの位置</b>で、数字は読めない。でも星と線は数字ごとに<b>色・線の形・星の形</b>が違って、<b>同じ色同士は同じ数字</b>だよ。色と数字の対応は問題ごとに変わるから、色だけでは数字は分からない。星をタップすると、その色だけが光るよ。";
+    addBtn("つぎへ","primary",function(){
+      tutStep=1; tutHighlight=-1; tutSelected=-1; renderTut(); tutSay("","");
+    });
+  }else if(tutStep===1){
+    text.innerHTML="最初は<b>一か所だけ灯り</b>がある。見えている数字の下には、その数字の<b>色・図形の小さい印</b>が出るよ。「1」の下は<b>さくら色の丸</b>。同じさくら色の暗い星をタップしてみて。";
+  }else if(tutStep===2 && !tutPlaced){
+    text.innerHTML="その星も<b>1</b>だね。では点滅しているマス（2行4列）に入るのは<b>1と6のどっち</b>？2行目の他の空きマスは、さくら色の星と<b>同じ列</b>にあることに注目して。星をタップすると、その色が光るよ。";
+    addBtn("1","",function(){ tutTry(1); });
+    addBtn("6","",function(){ tutTry(6); });
+  }else if(tutStep===3){
+    text.innerHTML="<b>正しく置くと周りが照らされて</b>、上に新しく「4」の手がかりが見えた。下の印は<b>オレンジのひし形</b>だから、暗いオレンジの星も全部4だと分かる。置いた数字の下にも印が出るから、その色の正体も分かるよ。<b>メモモード</b>では、暗いマスにも数字や色をメモできるよ。";
+    addBtn("あそぶ","primary",function(){
+      document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    addBtn("もう一度見る","ghost",function(){
+      tutStep=0; tutPlaced=false; tutHighlight=-1; tutSelected=-1;
+      renderTut(); tutSay("","");
+    });
+  }
+}
+function tutTap(i){
+  var puzzle=tutPuzzle(), lit=tutLit();
+  var isDarkStar=puzzle[i]!==0 && !lit[i];
+  if(tutStep===1){
+    if(isDarkStar && puzzle[i]===1){
+      tutStep=2; tutHighlight=i; tutSelected=i;
+      knock(380,0.06,0.05);
+      renderTut();
+      tutSay("その通り。明かりの「1」と同じさくら色だから、その星も1だよ。","var(--teal)");
+    }else if(isDarkStar && digitRevealed(puzzle,lit,puzzle[i])){
+      tutHighlight=i; tutSelected=i;
+      knock(320,0.05,0.04);
+      renderTut();
+      tutSay("その色も明かりの中に印があるね。でも探しているのは「1」と同じさくら色の星だよ。","var(--amber2)");
+    }else if(isDarkStar){
+      tutHighlight=i; tutSelected=i;
+      knock(320,0.05,0.04);
+      renderTut();
+      tutSay("その色はまだ明かりに出ていないから、数字は分からないね。「1」と同じさくら色の星を探してみて。","var(--amber2)");
+    }else if(puzzle[i]!==0){
+      tutHighlight=i; tutSelected=i;
+      knock(320,0.05,0.04);
+      renderTut();
+      tutSay("それが明かりの中の手がかりだね。数字の下の印と同じ色の、暗い星をタップしてね。","var(--amber2)");
+    }else{
+      knock(120,0.07,0.05);
+      tutCells[i].classList.add("shake");
+      tutSay("星のある暗いマスをタップしてね。","var(--amber2)");
+    }
+    return;
+  }
+  if(tutStep===2 && i===TUT_TARGET){
+    tutSay("下の数字から選んでね。","var(--amber2)");
+    return;
+  }
+  if(isDarkStar || (puzzle[i]!==0 && lit[i])){
+    tutHighlight=i; tutSelected=i;
+    knock(320,0.05,0.04);
+    renderTut();
+    if(tutStep===2 && puzzle[i]===1){
+      tutSay("さくら色の星は3列目と5列目にあるから、その列のマスに1は置けないね。","var(--amber2)");
+    }else if(tutStep===2){
+      tutSay(digitRevealed(puzzle,lit,puzzle[i])
+        ? "その色は、見えている数字の下の印で数字が分かるね。"
+        : "その色はまだ明かりに出ていないから、数字は推理で決めるよ。",
+        "var(--amber2)");
+    }
+  }
+}
+function tutTry(n){
+  if(n===TUT_SOLUTION[TUT_TARGET]){
+    tutPlaced=true; tutStep=3;
+    /* highlight the orange group named by the newly lit 4 clue */
+    tutHighlight=2; tutSelected=TUT_TARGET;
+    knock(240,0.1,0.12);
+    renderTut();
+    tutSay("正解！2行目で1が置けるのは、さくら色の星と同じ列じゃない点滅マスだけだね。灯りが広がったよ。","var(--teal)");
+  }else{
+    knock(95,0.14,0.1);
+    tutCells[TUT_TARGET].classList.add("shake");
+    tutSay("2行目の他の空きマスは、さくら色の星（1）と同じ列だから1を置けない。残るのは点滅マスだけだよ。");
+  }
+}
+
+/* ===== init ===== */
+function init(){
+  cellEls=buildBoard($("board"), onCellTap);
+  tutCells=buildBoard($("tutBoard"), tutTap);
+  renderTut();
+
+  var pad=$("pad");
+  for(var n=1;n<=6;n++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=n;
+      b.setAttribute("aria-label","数字 "+n+" を置く");
+      b.addEventListener("click",function(){ onPad(n); });
+      pad.appendChild(b);
+    })(n);
+  }
+  $("memoBtn").addEventListener("click",function(){
+    state.memoMode=!state.memoMode;
+    knock(420,0.05,0.04);
+    setMsg(state.memoMode?"メモモード。暗いマスにも、数字も色もタップで付け外しできるよ。":"置くモードに戻ったよ。","info");
+    render();
+  });
+  $("eraseBtn").addEventListener("click",function(){
+    var i=state.selected;
+    var hasMemo=i>=0 && ((state.memos[i]&&state.memos[i].length)
+      || (state.colorMemos[i]&&state.colorMemos[i].length));
+    if(hasMemo){
+      state.memos[i]=[]; state.colorMemos[i]=[];
+      knock(300,0.05,0.04); render(); save();
+      setMsg("メモを消したよ。","info");
+    }else setMsg("消すメモがないよ。メモのあるマスを選んでね。","info");
+  });
+  document.querySelectorAll(".difficulty button").forEach(function(b){
+    b.addEventListener("click",function(){ switchDifficulty(b.dataset.diff); });
+  });
+  $("hintBtn").addEventListener("click",onHint);
+  buildColorPad();
+  function toggleSound(){
+    state.sound=!state.sound; render(); save();
+    if(state.sound) knock(320,0.06,0.06);
+  }
+  $("soundBtn").addEventListener("click",toggleSound);
+  $("clearSoundBtn").addEventListener("click",toggleSound);
+  $("clearRestartBtn").addEventListener("click",function(){
+    restart();
+    document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  armable($("restartBtn"), restart);
+  armable($("newBtn"), newGame);
+  $("clearNewBtn").addEventListener("click",function(){
+    newGame();
+    document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  if(load() && state.puzzle.length===36){
+    prevLit=null;
+    if(state.cleared){
+      render();
+    }else{
+      startTimer(); render();
+      setMsg(filledCount()>0?"続きから再開したよ。星の色と見えている数字から推理して、灯りを広げよう。":"一か所だけ灯りがある。見えている数字の下の印と、同じ色の星を見比べて、光るマスから解いてみて。","info");
+    }
+  }else{
+    newGame();
+  }
+  setInterval(function(){
+    if(state.running && !state.cleared){
+      $("stTime").textContent=fmtTime(currentElapsed());
+    }
+  },500);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){ freezeTimer(); save(); }
+    else if(!state.cleared){ startTimer(); }
+  });
+  window.addEventListener("pagehide",function(){ freezeTimer(); save(); });
+}
+init();
+</script>
+</body>
+</html>
