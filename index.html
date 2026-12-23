@@ -14,7 +14,7 @@
   :root{
     --bg:#0a0e24; --bg2:#111737; --panel:#161d42; --panel2:#1c2450;
     --ink:#f2ecdc; --sub:#a9b0d8; --line:#2b3468;
-    --amber:#ffc65c; --amber2:#ffdf9e; --teal:#57d9c5; --rose:#ff8fa3;
+    --amber:#ffc65c; --amber2:#ffdf9e; --teal:#57d9c5; --rose:#ff6b6b;
     --cell-dark:#121833; --cell-dark2:#0d1229;
   }
   html{ scroll-behavior:smooth; }
@@ -65,6 +65,7 @@
   .tut-text{ font-size:1rem; line-height:1.65; margin:4px 0 12px; min-height:3.2em; }
   .tut-text b{ color:var(--amber2); }
   .tut-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .tut-actions .primary{ margin-left:auto; }
   .tut-msg{ color:var(--rose); font-weight:700; min-height:1.4em; margin:8px 0 0; font-size:.95rem; }
 
   .btn{
@@ -371,7 +372,6 @@
   .clear-text{ color:var(--sub); line-height:1.7; margin:6px 0 0; }
   .clear-actions{ display:flex; gap:8px; margin-top:16px; }
   .clear-actions .btn{ flex:1; border-radius:999px; padding:13px 6px; white-space:nowrap; }
-  .clear-sound{ margin-top:10px; }
   .records{ text-align:center; color:var(--sub); font-size:.88rem; margin-top:14px; line-height:1.7; }
   .records b{ color:var(--ink); }
   .howto{ color:var(--sub); font-size:.92rem; line-height:1.75; }
@@ -394,7 +394,7 @@
 
   <!-- ===== tutorial (top) ===== -->
   <section class="card" id="tutorial" aria-label="チュートリアル">
-    <h2><span class="tag">まずは体験</span>色と灯りの読み方</h2>
+    <h2><span class="tag" id="tutPage">1 / 7</span><span id="tutTitle">ミニナンプレ</span></h2>
     <p class="tut-text" id="tutText"></p>
     <div class="board small" id="tutBoard" aria-label="チュートリアルの盤面"></div>
     <p class="tut-msg" id="tutMsg" aria-live="polite"></p>
@@ -426,11 +426,11 @@
     <div class="lightbar" aria-hidden="true"><div id="lightFill"></div></div>
 
     <div class="clear-banner" id="clearBanner" role="status" aria-label="クリア！">
-      <span class="clear-sparkle" aria-hidden="true" style="background:#ff8fa3;--dx:-86px;--dy:-30px;animation-delay:.05s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#ff5252;--dx:-86px;--dy:-30px;animation-delay:.05s"></span>
       <span class="clear-sparkle" aria-hidden="true" style="background:#57d9c5;--dx:-104px;--dy:12px;animation-delay:.15s"></span>
       <span class="clear-sparkle" aria-hidden="true" style="background:#4cc9f0;--dx:-48px;--dy:-42px;animation-delay:.25s"></span>
       <span class="clear-sparkle" aria-hidden="true" style="background:#57d9c5;--dx:86px;--dy:-30px;animation-delay:.1s"></span>
-      <span class="clear-sparkle" aria-hidden="true" style="background:#ff8fa3;--dx:104px;--dy:12px;animation-delay:.2s"></span>
+      <span class="clear-sparkle" aria-hidden="true" style="background:#ff5252;--dx:104px;--dy:12px;animation-delay:.2s"></span>
       <span class="clear-sparkle" aria-hidden="true" style="background:#c39bff;--dx:48px;--dy:-42px;animation-delay:.3s"></span>
       <span class="clear-icon" aria-hidden="true">☾</span>
       <span class="clear-letters" aria-hidden="true"><span class="clear-letter" style="animation-delay:.12s">ク</span><span class="clear-letter" style="animation-delay:.21s">リ</span><span class="clear-letter" style="animation-delay:.3s">ア</span><span class="clear-letter" style="animation-delay:.39s">！</span></span>
@@ -452,7 +452,6 @@
     <div class="subtools play-only">
       <button class="btn ghost" id="restartBtn">最初から</button>
       <button class="btn ghost" id="newBtn">新しい問題</button>
-      <button class="btn ghost" id="soundBtn" aria-pressed="true">音：オン</button>
     </div>
 
     <div class="clear-panel" id="clearBox">
@@ -470,7 +469,6 @@
         <button class="btn primary" id="clearNewBtn">次の問題へ</button>
         <button class="btn" id="clearRestartBtn">同じ問題をもう一度</button>
       </div>
-      <button class="btn ghost clear-sound" id="clearSoundBtn" aria-pressed="true">音：オン</button>
     </div>
 
     <p class="board-note play-only">暗い<b>星</b>をタップすると、同じ色・同じ形の星だけが光るよ。見えている数字の下には、その数字の色・図形の小さい印が出るから、同じ色の暗い星がどの数字か分かる。<b>メモモード</b>では数字だけでなく<b>色</b>も、<b>暗いマスにも</b>メモできるよ（数字を置けるのは明かりの中だけ）。色と数字の対応は問題ごとに変わるよ。</p>
@@ -543,7 +541,7 @@ var PLACED_LIGHT=lightOffsets("square"); // around a placed number, all levels
    number gets is shuffled for every puzzle (state.colorPerm), so the
    colour itself never gives the number away. */
 var GROUP_STYLES=[
-  {color:"#ff7086", name:"さくら色", dash:"",            dashName:"実線",     shape:"circle",   shapeName:"丸"},
+  {color:"#ff3d3d", name:"赤色", dash:"",            dashName:"実線",     shape:"circle",   shapeName:"丸"},
   {color:"#ffb340", name:"オレンジ", dash:"15 8",        dashName:"長い破線", shape:"diamond",  shapeName:"ひし形"},
   {color:"#ffe45e", name:"黄色",     dash:"0.1 9",       dashName:"点線",     shape:"triangle", shapeName:"三角"},
   {color:"#4fe3a5", name:"緑",       dash:"17 7 3 7",    dashName:"一点鎖線", shape:"square",   shapeName:"四角"},
@@ -863,25 +861,6 @@ function generatePuzzle(key){
   return {solution:s2,puzzle:p2,lantern:14,sim:null};
 }
 
-/* ===== sound: small knock only ===== */
-var audioCtx=null;
-function knock(freq, dur, gainVal){
-  if(!state.sound) return;
-  try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    var t=audioCtx.currentTime;
-    var osc=audioCtx.createOscillator(), g=audioCtx.createGain();
-    osc.type="sine";
-    osc.frequency.setValueAtTime(freq,t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*0.45),t+dur);
-    g.gain.setValueAtTime(gainVal,t);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    osc.connect(g); g.connect(audioCtx.destination);
-    osc.start(t); osc.stop(t+dur+0.02);
-  }catch(e){}
-}
-
 /* ===== state =====
    state holds the current difficulty's game, with clears/best as a
    mirror of that difficulty's record. state.games / state.records
@@ -895,7 +874,7 @@ var state={
      cell ("orange goes here"); never judged */
   misses:0, hints:0, elapsed:0, running:false, cleared:false,
   clearIsBest:false,
-  sound:true, clears:0, best:null, startedAt:0,
+  clears:0, best:null, startedAt:0,
   games:{easy:null, normal:null, hard:null},
   records:{
     easy:{clears:0,best:null},
@@ -964,7 +943,7 @@ function save(){
     if(state.puzzle.length===36)
       state.games[state.difficulty]=snapshotGame();
     var data={
-      difficulty:state.difficulty, sound:state.sound,
+      difficulty:state.difficulty,
       easyDefaultApplied:true,
       games:state.games, records:state.records
     };
@@ -977,7 +956,6 @@ function load(){
     if(raw){
       var d=JSON.parse(raw);
       if(!d || typeof d!=="object") return false;
-      state.sound=d.sound!==false;
       if(DIFFICULTIES[d.difficulty]) state.difficulty=d.difficulty;
       DIFFICULTY_KEYS.forEach(function(key){
         if(d.games && validGame(d.games[key])) state.games[key]=d.games[key];
@@ -1006,7 +984,6 @@ function load(){
     var old=JSON.parse(oldRaw);
     if(!validGame(old)) return false;
     state.difficulty="easy";
-    state.sound=old.sound!==false;
     state.games.normal=old;
     state.records.normal={clears:old.clears||0, best:cleanBest(old.best)};
     loadRecord("easy");
@@ -1332,10 +1309,6 @@ function render(justPlaced){
   if(state.best) rec+="　ベスト <b>"+fmtTime(state.best.time)+"</b>（ミス"+state.best.misses+"・ヒント"+state.best.hints+"）";
   rec+="<br>のこり <b>"+(emptyTotal()-filledCount())+"マス</b>";
   $("records").innerHTML=rec;
-  $("soundBtn").textContent="音："+(state.sound?"オン":"オフ");
-  $("soundBtn").setAttribute("aria-pressed", state.sound?"true":"false");
-  $("clearSoundBtn").textContent="音："+(state.sound?"オン":"オフ");
-  $("clearSoundBtn").setAttribute("aria-pressed", state.sound?"true":"false");
   /* clear form: banner above the board, panel below it, play controls
      hidden; the completed board itself stays fully visible */
   $("game").classList.toggle("cleared", state.cleared);
@@ -1402,7 +1375,6 @@ function onColorPad(si){
   var pos=memo.indexOf(si);
   if(pos>=0) memo.splice(pos,1); else memo.push(si);
   state.colorMemos[i]=memo;
-  knock(460,0.05,0.04);
   render(); save();
 }
 
@@ -1433,7 +1405,6 @@ function switchDifficulty(key){
   state.difficulty=key;
   loadRecord(key);
   prevLit=null;
-  knock(360,0.06,0.05);
   if(state.games[key] && validGame(state.games[key])){
     applyGame(state.games[key]);
     if(state.cleared){
@@ -1468,7 +1439,6 @@ function onCellTap(i){
     /* highlight only this star's colour group; the message repeats
        what the colours already show, nothing more */
     state.selected=i;
-    knock(380,0.06,0.05);
     render();
     var style=styleFor(state.colorPerm,state.puzzle[i]);
     var peers=darkGroups(state.puzzle,lit)[state.puzzle[i]].length-1;
@@ -1487,7 +1457,6 @@ function onCellTap(i){
        colour notes go on and off here, but placing a number still
        waits until the light reaches the cell */
     state.selected=i;
-    knock(200,0.06,0.04);
     render();
     setMsg(state.memoMode
       ? "暗いマスだよ。メモは付けられるけど、数字を置けるのは明かりが届いてからだよ。"
@@ -1495,7 +1464,6 @@ function onCellTap(i){
     return;
   }
   state.selected=i;
-  knock(320,0.05,0.04);
   render();
   var value=cellValue(i);
   if(value){
@@ -1523,11 +1491,9 @@ function onPad(n){
     var pos=memo.indexOf(n);
     if(pos>=0) memo.splice(pos,1); else memo.push(n);
     state.memos[i]=memo;
-    knock(420,0.05,0.04);
     render(); save(); return;
   }
   if(!litSet()[i]){
-    knock(120,0.07,0.05);
     render();
     cellEls[i].classList.add("shake");
     setMsg("暗いマスにはまだ置けないよ。メモモードならメモだけ付けられる。明かりが届いたら置いてね。","info");
@@ -1551,7 +1517,6 @@ function onPad(n){
         state.colorMemos[j]=(state.colorMemos[j]||[]).filter(function(x){return x!==placedStyle;});
       }
     });
-    knock(240,0.1,0.12);
     var before=prevLit?prevLit.filter(Boolean).length:0;
     render(i);
     var after=litSet().filter(Boolean).length;
@@ -1561,7 +1526,6 @@ function onPad(n){
     save();
   }else{
     state.misses++;
-    knock(95,0.14,0.1);
     render();
     cellEls[i].classList.add("shake");
     setMsg("ちがうみたい。ミス +1（行・列・ブロックと、星の色を見直してみて）","bad");
@@ -1579,7 +1543,6 @@ function onHint(){
   if(darkClues.length){
     var pick=darkClues[Math.floor(Math.random()*darkClues.length)];
     state.lanterns.push(pick);
-    knock(520,0.09,0.07);
     render(); save();
     setMsg("新しい灯りをともした。遠くの手がかりが読めて、その色の星の数字も分かるようになったよ。","info");
     return;
@@ -1596,7 +1559,6 @@ function onHint(){
   delete state.memos[cell];
   delete state.colorMemos[cell];
   state.selected=cell;
-  knock(520,0.09,0.07);
   render(cell); save();
   if(filledCount()>=emptyTotal()){ onClear(); return; }
   setMsg("1マスだけ答えを置いたよ。そこから灯りが広がる。","info");
@@ -1643,26 +1605,53 @@ function armable(btn, action){
 }
 
 /* ===== tutorial =====
+   Seven short pages, one theme each: plain mini sudoku on a fully
+   bright board first, then the dark board / constellation, the
+   lantern, placing the 1, the light spreading, memos, and clear.
    Board chosen so each step follows from what is visible:
    the lantern lights clues 5・1・2 with their colour marks, so the
-   dark さくら色 stars (same colour as the lit 1) are known to be 1.
+   dark 赤色 stars (same colour as the lit 1) are known to be 1.
    In the target's row the other empty cells share a column with a
-   さくら色 star and the rest are clues, so 1 can only go in the
+   赤色 star and the rest are clues, so 1 can only go in the
    blinking cell. Placing it lights the 4 clue at the top, whose
    orange mark then names the remaining dark orange stars. */
 var TUT_SOLUTION=[1,6,4,3,2,5, 3,5,2,1,6,4, 4,1,6,2,5,3, 2,3,5,4,1,6, 5,2,3,6,4,1, 6,4,1,5,3,2];
 var TUT_CLUES=[1,2,6,7,11,12,13,15,22,23,24,26,32,34,35];
 var TUT_LANTERN=14, TUT_TARGET=9; /* lantern (2,2), target (1,3)=1 */
-var TUT_PERM=[0,3,5,1,4,2];      /* 1=さくら色・丸・実線, 4=オレンジ・ひし形 … */
+var TUT_PERM=[0,3,5,1,4,2];      /* 1=赤色・丸・実線, 4=オレンジ・ひし形 … */
 var tutStep=0, tutPlaced=false, tutCells=[], tutHighlight=-1, tutSelected=-1;
+/* one short theme per page, in order */
+var TUT_PAGES=[
+  {title:"ミニナンプレ",
+   text:"これは<b>6×6のミニナンプレ</b>だよ。<br>各行・各列・2×3ブロックに、<b>1〜6を1つずつ</b>入れるよ。"},
+  {title:"何をするゲーム？",
+   text:"でも星座ナンプレでは、盤面が<b>暗い</b>よ。<br><b>星</b>が手がかりで、<b>同じ色の星は同じ数字</b>だよ。"},
+  {title:"明かり",
+   text:"最初は<b>一か所だけ明るい</b>よ。<br>「1」の下の印と同じ<b>赤色の星</b>をタップしてみて。"},
+  {title:"数字を入れてみよう",
+   text:"2行目で<b>1</b>を置けるのは、点滅マスだけだよ。<br>ほかの空きマスは、1の星と<b>同じ列</b>にあるからね。"},
+  {title:"明かりが広がる",
+   text:"正しく置くと、<b>周りが明るく</b>なるよ。<br>新しい数字が見えると、<b>同じ色の星</b>も分かるよ。"},
+  {title:"メモ",
+   text:"<b>メモ</b>では、候補の数字や色を書いておけるよ。<br><b>暗いマス</b>にも書けるけど、数字を置けるのは明るいマスだけだよ。"},
+  {title:"クリア",
+   text:"空きマス全部に数字を入れたら<b>クリア</b>だよ。<br>明かりを広げながら、全部埋めよう。"}
+];
+var TUT_MEMO_CELL=18; /* dark empty cell carrying the memo example */
 function tutPuzzle(){
   var p=new Array(36).fill(0);
   TUT_CLUES.forEach(function(i){ p[i]=TUT_SOLUTION[i]; });
   return p;
 }
 function tutLit(){
-  var lit=new Array(36).fill(false);
-  if(tutStep===0) return lit;
+  var lit=new Array(36).fill(false), i;
+  /* first page: the whole board is bright, plain mini sudoku.
+     Last page: the completed board, fully lit like a clear. */
+  if(tutStep===0 || tutStep===TUT_PAGES.length-1){
+    for(i=0;i<36;i++) lit[i]=true;
+    return lit;
+  }
+  if(tutStep===1) return lit; /* still all dark */
   var sources=[TUT_LANTERN];
   if(tutPlaced) sources.push(TUT_TARGET);
   sources.forEach(function(s){
@@ -1679,123 +1668,110 @@ function tutSay(text, color){
   msg.style.color=color||"var(--rose)";
   msg.textContent=text;
 }
+function tutGo(step){
+  tutStep=step;
+  tutPlaced=step>=4; /* the 1 is in from the "light spreads" page on */
+  tutHighlight=-1; tutSelected=-1;
+  if(step===3) tutHighlight=22;       /* a dark red star (known to be 1) */
+  if(step===4) tutHighlight=2;        /* the newly lit 4 clue */
+  if(step===5) tutSelected=TUT_MEMO_CELL;
+  renderTut(); tutSay("","");
+}
 function renderTut(){
   var puzzle=tutPuzzle(), lit=tutLit();
+  var last=tutStep===TUT_PAGES.length-1;
   for(var i=0;i<36;i++){
-    var value=puzzle[i] || (tutPlaced&&i===TUT_TARGET?TUT_SOLUTION[i]:0);
+    var value=last ? TUT_SOLUTION[i]
+      : puzzle[i] || (tutPlaced&&i===TUT_TARGET?TUT_SOLUTION[i]:0);
+    var memoExample=(tutStep===5 && i===TUT_MEMO_CELL);
     paintCell(tutCells[i],{
       br:colOf(i)===2, bb:rowOf(i)===1||rowOf(i)===3,
       value:value, clue:puzzle[i]!==0,
-      filled:tutPlaced&&i===TUT_TARGET, hintFilled:false,
+      filled:(tutPlaced&&i===TUT_TARGET) || (last&&puzzle[i]===0),
+      hintFilled:false,
       lit:lit[i],
-      selected:i===tutSelected, peer:false, same:false, memo:[], colorMemo:[],
-      target:tutStep===2 && !tutPlaced && i===TUT_TARGET,
-      style:value?styleFor(TUT_PERM,value):null
+      selected:i===tutSelected, peer:false, same:false,
+      memo:memoExample?[2,3]:[], colorMemo:memoExample?[3]:[],
+      target:tutStep===3 && !tutPlaced && i===TUT_TARGET,
+      /* no colour marks on the first page: plain mini sudoku first */
+      style:(tutStep>0 && value)?styleFor(TUT_PERM,value):null
     });
     var label;
     if(!lit[i] && puzzle[i]!==0)
       label="暗い手がかりの星（"+styleLabel(styleFor(TUT_PERM,puzzle[i]))+"）";
-    else if(!lit[i]) label="暗いマス";
+    else if(!lit[i]) label=memoExample?"暗いマス（メモ：数字2・3／緑）":"暗いマス";
     else if(puzzle[i]!==0)
-      label="手がかり "+puzzle[i]+"（"+styleLabel(styleFor(TUT_PERM,puzzle[i]))+"）";
-    else if(tutPlaced && i===TUT_TARGET) label="置いた数字 "+TUT_SOLUTION[i];
+      label="手がかり "+puzzle[i]
+        +(tutStep>0?"（"+styleLabel(styleFor(TUT_PERM,puzzle[i]))+"）":"");
+    else if(value) label="置いた数字 "+value;
     else label="空きマス";
     tutCells[i].setAttribute("aria-label",
       "チュートリアル "+(rowOf(i)+1)+"行"+(colOf(i)+1)+"列 "+label);
   }
   drawConstellation(tutCells.svg, puzzle, lit,
     tutHighlight>=0?puzzle[tutHighlight]:0, TUT_PERM);
-  var text=$("tutText"), actions=$("tutActions");
+  $("tutPage").textContent=(tutStep+1)+" / "+TUT_PAGES.length;
+  $("tutTitle").textContent=TUT_PAGES[tutStep].title;
+  $("tutText").innerHTML=TUT_PAGES[tutStep].text;
+  var actions=$("tutActions");
   actions.innerHTML="";
   function addBtn(label, cls, fn){
     var b=document.createElement("button");
     b.type="button"; b.className="btn "+(cls||""); b.textContent=label;
     b.addEventListener("click",fn); actions.appendChild(b); return b;
   }
-  if(tutStep===0){
-    text.innerHTML="盤面は<b>暗闇</b>。星が<b>手がかりの位置</b>で、数字は読めない。でも星と線は数字ごとに<b>色・線の形・星の形</b>が違って、<b>同じ色同士は同じ数字</b>だよ。色と数字の対応は問題ごとに変わるから、色だけでは数字は分からない。星をタップすると、その色だけが光るよ。";
-    addBtn("つぎへ","primary",function(){
-      tutStep=1; tutHighlight=-1; tutSelected=-1; renderTut(); tutSay("","");
-    });
-  }else if(tutStep===1){
-    text.innerHTML="最初は<b>一か所だけ灯り</b>がある。見えている数字の下には、その数字の<b>色・図形の小さい印</b>が出るよ。「1」の下は<b>さくら色の丸</b>。同じさくら色の暗い星をタップしてみて。";
-  }else if(tutStep===2 && !tutPlaced){
-    text.innerHTML="その星も<b>1</b>だね。では点滅しているマス（2行4列）に入るのは<b>1と6のどっち</b>？2行目の他の空きマスは、さくら色の星と<b>同じ列</b>にあることに注目して。星をタップすると、その色が光るよ。";
-    addBtn("1","",function(){ tutTry(1); });
-    addBtn("6","",function(){ tutTry(6); });
-  }else if(tutStep===3){
-    text.innerHTML="<b>正しく置くと周りが照らされて</b>、上に新しく「4」の手がかりが見えた。下の印は<b>オレンジのひし形</b>だから、暗いオレンジの星も全部4だと分かる。置いた数字の下にも印が出るから、その色の正体も分かるよ。<b>メモモード</b>では、暗いマスにも数字や色をメモできるよ。";
+  if(tutStep>0)
+    addBtn("もどる","ghost",function(){ tutGo(tutStep-1); });
+  if(tutStep===3){
+    addBtn("1を入れる","primary",function(){ tutTry(1); });
+  }else if(last){
+    addBtn("もう一度見る","ghost",function(){ tutGo(0); });
     addBtn("あそぶ","primary",function(){
       document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});
     });
-    addBtn("もう一度見る","ghost",function(){
-      tutStep=0; tutPlaced=false; tutHighlight=-1; tutSelected=-1;
-      renderTut(); tutSay("","");
-    });
+  }else if(tutStep!==2){
+    /* page 3 (明かり) advances by tapping the red star, not a button */
+    addBtn("つぎへ","primary",function(){ tutGo(tutStep+1); });
   }
 }
 function tutTap(i){
   var puzzle=tutPuzzle(), lit=tutLit();
   var isDarkStar=puzzle[i]!==0 && !lit[i];
-  if(tutStep===1){
+  if(tutStep===2){
     if(isDarkStar && puzzle[i]===1){
-      tutStep=2; tutHighlight=i; tutSelected=i;
-      knock(380,0.06,0.05);
-      renderTut();
-      tutSay("その通り。明かりの「1」と同じさくら色だから、その星も1だよ。","var(--teal)");
+      tutGo(3);
+      tutSay("その通り。その星も1だよ。","var(--teal)");
     }else if(isDarkStar && digitRevealed(puzzle,lit,puzzle[i])){
-      tutHighlight=i; tutSelected=i;
-      knock(320,0.05,0.04);
-      renderTut();
-      tutSay("その色も明かりの中に印があるね。でも探しているのは「1」と同じさくら色の星だよ。","var(--amber2)");
+      tutHighlight=i; tutSelected=i; renderTut();
+      tutSay("それは赤色じゃないよ。赤色の星を探してね。","var(--amber2)");
     }else if(isDarkStar){
-      tutHighlight=i; tutSelected=i;
-      knock(320,0.05,0.04);
-      renderTut();
-      tutSay("その色はまだ明かりに出ていないから、数字は分からないね。「1」と同じさくら色の星を探してみて。","var(--amber2)");
+      tutHighlight=i; tutSelected=i; renderTut();
+      tutSay("その色はまだ分からないよ。赤色の星を探してね。","var(--amber2)");
     }else if(puzzle[i]!==0){
-      tutHighlight=i; tutSelected=i;
-      knock(320,0.05,0.04);
-      renderTut();
-      tutSay("それが明かりの中の手がかりだね。数字の下の印と同じ色の、暗い星をタップしてね。","var(--amber2)");
+      tutHighlight=i; tutSelected=i; renderTut();
+      tutSay("それは明かりの中だよ。暗い赤色の星をタップしてね。","var(--amber2)");
     }else{
-      knock(120,0.07,0.05);
       tutCells[i].classList.add("shake");
-      tutSay("星のある暗いマスをタップしてね。","var(--amber2)");
+      tutSay("暗い星をタップしてね。","var(--amber2)");
     }
     return;
   }
-  if(tutStep===2 && i===TUT_TARGET){
-    tutSay("下の数字から選んでね。","var(--amber2)");
+  if(tutStep===3 && i===TUT_TARGET){
+    tutSay("「1を入れる」を押してね。","var(--amber2)");
     return;
   }
-  if(isDarkStar || (puzzle[i]!==0 && lit[i])){
-    tutHighlight=i; tutSelected=i;
-    knock(320,0.05,0.04);
-    renderTut();
-    if(tutStep===2 && puzzle[i]===1){
-      tutSay("さくら色の星は3列目と5列目にあるから、その列のマスに1は置けないね。","var(--amber2)");
-    }else if(tutStep===2){
-      tutSay(digitRevealed(puzzle,lit,puzzle[i])
-        ? "その色は、見えている数字の下の印で数字が分かるね。"
-        : "その色はまだ明かりに出ていないから、数字は推理で決めるよ。",
-        "var(--amber2)");
-    }
+  /* other pages: tapping a clue just highlights its colour group */
+  if(puzzle[i]!==0){
+    tutHighlight=(tutStep===0)?-1:i;
+    tutSelected=i;
+    renderTut(); tutSay("","");
   }
 }
 function tutTry(n){
-  if(n===TUT_SOLUTION[TUT_TARGET]){
-    tutPlaced=true; tutStep=3;
-    /* highlight the orange group named by the newly lit 4 clue */
-    tutHighlight=2; tutSelected=TUT_TARGET;
-    knock(240,0.1,0.12);
-    renderTut();
-    tutSay("正解！2行目で1が置けるのは、さくら色の星と同じ列じゃない点滅マスだけだね。灯りが広がったよ。","var(--teal)");
-  }else{
-    knock(95,0.14,0.1);
-    tutCells[TUT_TARGET].classList.add("shake");
-    tutSay("2行目の他の空きマスは、さくら色の星（1）と同じ列だから1を置けない。残るのは点滅マスだけだよ。");
-  }
+  if(n!==TUT_SOLUTION[TUT_TARGET]) return;
+  tutGo(4);
+  tutSelected=TUT_TARGET; renderTut();
+  tutSay("入ったね。明かりが広がったよ。","var(--teal)");
 }
 
 /* ===== init ===== */
@@ -1816,7 +1792,6 @@ function init(){
   }
   $("memoBtn").addEventListener("click",function(){
     state.memoMode=!state.memoMode;
-    knock(420,0.05,0.04);
     setMsg(state.memoMode?"メモモード。暗いマスにも、数字も色もタップで付け外しできるよ。":"置くモードに戻ったよ。","info");
     render();
   });
@@ -1826,7 +1801,7 @@ function init(){
       || (state.colorMemos[i]&&state.colorMemos[i].length));
     if(hasMemo){
       state.memos[i]=[]; state.colorMemos[i]=[];
-      knock(300,0.05,0.04); render(); save();
+      render(); save();
       setMsg("メモを消したよ。","info");
     }else setMsg("消すメモがないよ。メモのあるマスを選んでね。","info");
   });
@@ -1835,12 +1810,6 @@ function init(){
   });
   $("hintBtn").addEventListener("click",onHint);
   buildColorPad();
-  function toggleSound(){
-    state.sound=!state.sound; render(); save();
-    if(state.sound) knock(320,0.06,0.06);
-  }
-  $("soundBtn").addEventListener("click",toggleSound);
-  $("clearSoundBtn").addEventListener("click",toggleSound);
   $("clearRestartBtn").addEventListener("click",function(){
     restart();
     document.getElementById("game").scrollIntoView({behavior:"smooth",block:"start"});
